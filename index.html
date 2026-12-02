@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Конвертер хакка (MOE) → носу</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Yi:wght@400;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        nuosu: ['"Noto Sans Yi"', '"Noto Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        hakka: {
+                            paper: '#F6EDE0',
+                            silk: '#EFE5D1',
+                            ink: '#2A1A0E',
+                            muted: '#6E553F',
+                            indigo: '#1F3A52',
+                            indigoDark: '#132638',
+                            terracotta: '#8F2D1E',
+                            gold: '#B68A3A',
+                            border: '#CBB38E',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #EFE5D1;
+            color: #2A1A0E;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(182, 138, 58, 0.14), transparent 36%),
+                radial-gradient(circle at 88% 18%, rgba(31, 58, 82, 0.09), transparent 40%),
+                linear-gradient(180deg, rgba(246, 237, 224, 0.72) 0%, rgba(239, 229, 209, 0.96) 100%);
+        }
+        .heritage-frame {
+            box-shadow:
+                0 12px 30px -14px rgba(42, 26, 14, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+        .nuosu-text {
+            font-family: 'Noto Sans Yi', 'Noto Sans', sans-serif;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+        }
+        .ipa-tag {
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 0.72rem;
+            line-height: 1.15;
+        }
+        .tab-spacer {
+            display: inline-block;
+            white-space: pre;
+            tab-size: 4;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+    <!-- 고풍스러운 객가 전통 지류·청람·금박 헤더 (러시아어 UI) -->
+    <header class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8 pb-5">
+        <div class="bg-hakka-paper/95 border border-hakka-border rounded-2xl p-5 sm:p-7 heritage-frame relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-hakka-indigo via-hakka-gold to-hakka-terracotta"></div>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-1">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hakka-indigo/10 text-hakka-indigo text-xs font-medium mb-2.5 border border-hakka-indigo/25">
+                        <span class="w-1.5 h-1.5 rounded-full bg-hakka-gold"></span>
+                        <span>Хакка (MOE) → Носу (ꀀ–ꒌ)</span>
+                    </div>
+                    <h1 class="font-serif text-2xl sm:text-4xl font-bold tracking-tight text-hakka-ink">
+                        Конвертер хакка (MOE) → носу
+                    </h1>
+                    <p class="text-sm text-hakka-muted mt-1.5 leading-relaxed">
+                        Слоги соединяются без пробелов · Отсутствующий тон считается тоном <code class="font-bold text-hakka-ink">ˉ</code> ·
+                        Тон <span class="text-orange-600 font-semibold">ˊ</span> выделяется оранжевым (при наведении — всплывающее окно формы <code class="font-bold">x</code>, при клике — замена на <span class="text-red-600 font-semibold">красную форму x</span>) ·
+                        При отсутствии соответствия (<code class="font-bold">.</code>) предлагаются похожие по согласным или гласным слоги того же тона.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 flex-1 space-y-6">
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Ввод хакка (MOE) -->
+            <div class="bg-white/90 border border-hakka-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between heritage-frame">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <label for="hakkaInput" class="font-serif text-lg font-bold text-hakka-ink flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-hakka-indigo"></span>
+                            Ввод хакка (MOE)
+                        </label>
+                        <button
+                            type="button"
+                            onclick="clearInput()"
+                            class="text-xs px-3 py-1.5 rounded-lg bg-hakka-paper hover:bg-amber-200/70 text-hakka-ink border border-hakka-border transition cursor-pointer"
+                        >
+                            Очистить
+                        </button>
+                    </div>
+                    <textarea
+                        id="hakkaInput"
+                        rows="6"
+                        placeholder="Введите слоги хакка (например: ngiˊ, kieuˋ, faˊ, moˇ, si, an, uad)... Табуляция и перенос строк сохраняются."
+                        class="w-full bg-hakka-paper/35 border border-hakka-border rounded-xl p-4 text-lg text-hakka-ink placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-hakka-indigo/40 focus:border-hakka-indigo resize-y leading-relaxed"
+                    ></textarea>
+
+                    <!-- Клавиатура тонов в порядке ˊ ˇ ˋ ˉ -->
+                    <div class="mt-3 p-2.5 rounded-xl bg-hakka-paper/65 border border-hakka-border/80 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-hakka-muted">Клавиатура тонов:</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="insertTone('ˊ')" title="Тон ˊ (восходящий / форма x)" class="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-300 font-bold text-sm transition cursor-pointer shadow-2xs">ˊ</button>
+                            <button type="button" onclick="insertTone('ˇ')" title="Тон ˇ (нисходяще-восходящий)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-hakka-ink border border-hakka-border font-bold text-sm transition cursor-pointer shadow-2xs">ˇ</button>
+                            <button type="button" onclick="insertTone('ˋ')" title="Тон ˋ (нисходящий)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-hakka-ink border border-hakka-border font-bold text-sm transition cursor-pointer shadow-2xs">ˋ</button>
+                            <button type="button" onclick="insertTone('ˉ')" title="Тон ˉ (ровный / по умолчанию)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-hakka-ink border border-hakka-border font-bold text-sm transition cursor-pointer shadow-2xs">ˉ</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-hakka-muted mr-1">Примеры:</span>
+                        <button type="button" onclick="setExample('binˊ jinˊ jiongˉ iungˋ')" class="text-xs px-2.5 py-1 rounded-md bg-hakka-paper hover:bg-amber-200/60 text-hakka-ink border border-hakka-border/80 transition cursor-pointer">
+                            binˊ jinˊ jiongˉ iungˋ
+                        </button>
+                        <button type="button" onclick="setExample('bunˊ nginˇ siidˉ liuˇ miangˇ sangˊ, ciiˉ gaˊ siidˉ tunˇ siiˋ angˊ')" class="text-xs px-2.5 py-1 rounded-md bg-hakka-paper hover:bg-amber-200/60 text-hakka-ink border border-hakka-border/80 transition cursor-pointer">
+                            bunˊ nginˇ siidˉ liuˇ miangˇ sangˊ, ciiˉ gaˊ siidˉ tunˇ siiˋ angˊ
+                        </button>
+                        <button type="button" onclick="setExample('caiˉ gaˊ giugˉ siinˊ zongˊ, cudˋ munˇ moˇ banˉ hongˉ')" class="text-xs px-2.5 py-1 rounded-md bg-hakka-paper hover:bg-amber-200/60 text-hakka-ink border border-hakka-border/80 transition cursor-pointer">
+                            caiˉ gaˊ giugˉ siinˊ zongˊ, cudˋ munˇ moˇ banˉ hongˉ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-hakka-border/60 flex flex-wrap items-center justify-between gap-3 text-xs text-hakka-muted">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input id="showProcessToggle" type="checkbox" class="rounded border-hakka-border text-hakka-indigo focus:ring-hakka-indigo" />
+                        <span>Показать этапы rewrite и transcribe</span>
+                    </label>
+                    <span id="syllableCount" class="font-medium text-hakka-indigo">0 слогов</span>
+                </div>
+            </div>
+
+            <!-- Результат носу и МФА -->
+            <div class="bg-white/90 border border-hakka-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between heritage-frame">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-serif text-lg font-bold text-hakka-ink flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-hakka-terracotta"></span>
+                            Результат носу и МФА
+                        </span>
+                        <button
+                            type="button"
+                            onclick="copyResult()"
+                            class="text-xs px-3.5 py-1.5 rounded-lg bg-hakka-indigo hover:bg-hakka-indigoDark text-white font-medium transition cursor-pointer shadow-sm"
+                        >
+                            Копировать носу
+                        </button>
+                    </div>
+
+                    <div id="nuosuOutput" class="nuosu-text w-full min-h-[168px] bg-hakka-paper/35 border border-hakka-border rounded-xl p-4 sm:p-5 text-2xl sm:text-3xl text-hakka-ink break-words flex flex-wrap items-start content-start gap-y-2.5"></div>
+
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-hakka-muted">
+                        <p>※ <span class="text-orange-600 font-bold">Оранжевый слог (ˊ)</span>: наведите для окна формы <code class="font-bold">x</code>, нажмите для замены на <span class="text-red-600 font-bold">красную форму x</span>.</p>
+                        <p>※ Нет соответствия (<code class="font-bold">.</code>): наведите или нажмите для выбора похожего слога того же тона.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Послоговой разбор -->
+        <section id="processContainer" style="display: none;" class="bg-white/90 border border-hakka-border rounded-2xl p-5 sm:p-6 heritage-frame">
+            <h2 class="font-serif text-base font-bold text-hakka-ink mb-3">Пошаговое преобразование слогов</h2>
+            <div id="tokenBreakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+    </main>
+
+    <!-- Всплывающее окно для тона ˊ или подсказок (.) -->
+    <div id="hoverPopup" onmouseenter="clearHoverPopupTimer()" onmouseleave="scheduleHidePopup()" class="fixed z-50 hidden pointer-events-auto bg-white border border-hakka-border rounded-xl shadow-xl p-3 text-xs text-hakka-ink max-w-xs"></div>
+
+    <!-- Уведомление -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-hakka-ink text-white text-xs px-4 py-2.5 rounded-xl shadow-lg">
+        <span id="toastMsg"></span>
+    </div>
+
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-hakka-muted">
+        Конвертер хакка (MOE) → носу · Традиционная палитра хакка
+    </footer>
+
+    <script>
+        /**
+         * Таблица соответствий слогов носу и МФА.
+         */
+        const NUOSU_ENTRIES = {
+            'it': ['ꀀ', '[ʔɪ̋]'], 'ix': ['ꀁ', '[ʔɪ́]'], 'i': ['ꀂ', '[ʔɪ̄]'], 'ip': ['ꀃ', '[ʔɪ̀]'],
+            'iet': ['ꀄ', '[ʔɛ̋]'], 'iex': ['ꀅ', '[ʔɛ́]'], 'ie': ['ꀆ', '[ʔɛ̄]'], 'iep': ['ꀇ', '[ʔɛ̀]'],
+            'at': ['ꀈ', '[ʔa̋]'], 'ax': ['ꀉ', '[ʔá]'], 'a': ['ꀊ', '[ʔā]'], 'ap': ['ꀋ', '[ʔà]'],
+            'uot': ['.', '.'], 'uox': ['ꀌ', '[ʔɔ́]'], 'uo': ['ꀍ', '[ʔɔ̄]'], 'uop': ['ꀎ', '[ʔɔ̀]'],
+            'ot': ['ꀏ', '[ʔʊ̋]'], 'ox': ['ꀐ', '[ʔʊ́]'], 'o': ['ꀑ', '[ʔʊ̄]'], 'op': ['ꀒ', '[ʔʊ̀]'],
+            'et': ['.', '.'], 'ex': ['ꀓ', '[ʔɯ́]'], 'e': ['ꀔ', '[ʔɯ̄]'], 'ep': ['.', '.'],
+            'ut': ['.', '.'], 'ux': ['.', '.'], 'u': ['.', '.'], 'up': ['.', '.'], 'urx': ['.', '.'], 'ur': ['.', '.'],
+            'yt': ['.', '.'], 'yx': ['.', '.'], 'y': ['.', '.'], 'yp': ['.', '.'], 'yrx': ['.', '.'], 'yr': ['.', '.'],
+            'bit': ['ꀖ', '[pɪ̋]'], 'bix': ['ꀗ', '[pɪ́]'], 'bi': ['ꀘ', '[pɪ̄]'], 'bip': ['ꀙ', '[pɪ̀]'],
+            'biet': ['ꀚ', '[pɛ̋]'], 'biex': ['ꀛ', '[pɛ́]'], 'bie': ['ꀜ', '[pɛ̄]'], 'biep': ['ꀝ', '[pɛ̀]'],
+            'bat': ['ꀞ', '[pa̋]'], 'bax': ['ꀟ', '[pá]'], 'ba': ['ꀠ', '[pā]'], 'bap': ['ꀡ', '[pà]'],
+            'buot': ['.', '.'], 'buox': ['ꀢ', '[pɔ́]'], 'buo': ['ꀣ', '[pɔ̄]'], 'buop': ['ꀤ', '[pɔ̀]'],
+            'bot': ['ꀥ', '[pʊ̋]'], 'box': ['ꀦ', '[pʊ́]'], 'bo': ['ꀧ', '[pʊ̄]'], 'bop': ['ꀨ', '[pʊ̀]'],
+            'bet': ['.', '.'], 'bex': ['ꀩ', '[pɯ́]'], 'be': ['ꀪ', '[pɯ̄]'], 'bep': ['ꀫ', '[pɯ̀]'],
+            'but': ['ꀬ', '[pű]'], 'bux': ['ꀭ', '[pú]'], 'bu': ['ꀮ', '[pū]'], 'bup': ['ꀯ', '[pù]'],
+            'burx': ['ꀰ', '[pú̠]'], 'bur': ['ꀱ', '[pū̠]'], 'byt': ['ꀲ', '[pɿ̋]'], 'byx': ['ꀳ', '[pɿ́]'],
+            'by': ['ꀴ', '[pɿ̄]'], 'byp': ['ꀵ', '[pɿ̀]'], 'byrx': ['ꀶ', '[pɿ̱́]'], 'byr': ['ꀷ', '[pɿ̱̄]'],
+            'pit': ['ꀸ', '[pʰɪ̋]'], 'pix': ['ꀹ', '[pʰɪ́]'], 'pi': ['ꀺ', '[pʰɪ̄]'], 'pip': ['ꀻ', '[pʰɪ̀]'],
+            'piet': ['.', '.'], 'piex': ['ꀼ', '[pʰɛ́]'], 'pie': ['ꀽ', '[pʰɛ̄]'], 'piep': ['ꀾ', '[pʰɛ̀]'],
+            'pat': ['ꀿ', '[pʰa̋]'], 'pax': ['ꁀ', '[pʰá]'], 'pa': ['ꁁ', '[pʰā]'], 'pap': ['ꁂ', '[pʰà]'],
+            'puot': ['.', '.'], 'puox': ['ꁃ', '[pʰɔ́]'], 'puo': ['ꁄ', '[pʰɔ̄]'], 'puop': ['ꁅ', '[pʰɔ̀]'],
+            'pot': ['ꁆ', '[pʰʊ̋]'], 'pox': ['ꁇ', '[pʰʊ́]'], 'po': ['ꁈ', '[pʰʊ̄]'], 'pop': ['ꁉ', '[pʰʊ̀]'],
+            'pet': ['.', '.'], 'pex': ['.', '.'], 'pe': ['.', '.'], 'pep': ['.', '.'],
+            'put': ['ꁊ', '[pʰű]'], 'pux': ['ꁋ', '[pʰú]'], 'pu': ['ꁌ', '[pʰū]'], 'pup': ['ꁍ', '[pʰù]'],
+            'purx': ['ꁎ', '[pʰú̠]'], 'pur': ['ꁏ', '[pʰū̠]'], 'pyt': ['ꁐ', '[pʰɿ̋]'], 'pyx': ['ꁑ', '[pʰɿ́]'],
+            'py': ['ꁒ', '[pʰɿ̄]'], 'pyp': ['ꁓ', '[pʰɿ̀]'], 'pyrx': ['ꁔ', '[pʰɿ̱́]'], 'pyr': ['ꁕ', '[pʰɿ̱̄]'],
+            'bbit': ['ꁖ', '[bɪ̋]'], 'bbix': ['ꁗ', '[bɪ́]'], 'bbi': ['ꁘ', '[bɪ̄]'], 'bbip': ['ꁙ', '[bɪ̀]'],
+            'bbiet': ['ꁚ', '[bɛ̋]'], 'bbiex': ['ꁛ', '[bɛ́]'], 'bbie': ['ꁜ', '[bɛ̄]'], 'bbiep': ['ꁝ', '[bɛ̀]'],
+            'bbat': ['ꁞ', '[ba̋]'], 'bbax': ['ꁟ', '[bá]'], 'bba': ['ꁠ', '[bā]'], 'bbap': ['ꁡ', '[bà]'],
+            'bbuot': ['.', '.'], 'bbuox': ['ꁢ', '[bɔ́]'], 'bbuo': ['ꁣ', '[bɔ̄]'], 'bbuop': ['ꁤ', '[bɔ̀]'],
+            'bbot': ['ꁥ', '[bʊ̋]'], 'bbox': ['ꁦ', '[bʊ́]'], 'bbo': ['ꁧ', '[bʊ̄]'], 'bbop': ['ꁨ', '[bʊ̀]'],
+            'bbet': ['.', '.'], 'bbex': ['ꁩ', '[bɯ́]'], 'bbe': ['ꁪ', '[bɯ̄]'], 'bbep': ['ꁫ', '[bɯ̀]'],
+            'bbut': ['ꁬ', '[bű]'], 'bbux': ['ꁭ', '[bú]'], 'bbu': ['ꁮ', '[bū]'], 'bbup': ['ꁯ', '[bù]'],
+            'bburx': ['ꁰ', '[bú̠]'], 'bbur': ['ꁱ', '[bū̠]'], 'bbyt': ['ꁲ', '[bɿ̋]'], 'bbyx': ['ꁳ', '[bɿ́]'],
+            'bby': ['ꁴ', '[bɿ̄]'], 'bbyp': ['ꁵ', '[bɿ̀]'], 'bbyrx': ['.', '.'], 'bbyr': ['.', '.'],
+            'nbit': ['ꁶ', '[ᵐbɪ̋]'], 'nbix': ['ꁷ', '[ᵐbɪ́]'], 'nbi': ['ꁸ', '[ᵐbɪ̄]'], 'nbip': ['ꁹ', '[ᵐbɪ̀]'],
+            'nbiet': ['.', '.'], 'nbiex': ['ꁺ', '[ᵐbɛ́]'], 'nbie': ['ꁻ', '[ᵐbɛ̄]'], 'nbiep': ['ꁼ', '[ᵐbɛ̀]'],
+            'nbat': ['ꁽ', '[ᵐba̋]'], 'nbax': ['ꁾ', '[ᵐbá]'], 'nba': ['ꁿ', '[ᵐbā]'], 'nbap': ['ꂀ', '[ᵐbà]'],
+            'nbuot': ['.', '.'], 'nbuox': ['.', '.'], 'nbuo': ['.', '.'], 'nbuop': ['.', '.'],
+            'nbot': ['ꂁ', '[ᵐbʊ̋]'], 'nbox': ['ꂂ', '[ᵐbʊ́]'], 'nbo': ['ꂃ', '[ᵐbʊ̄]'], 'nbop': ['ꂄ', '[ᵐbʊ̀]'],
+            'nbet': ['.', '.'], 'nbex': ['.', '.'], 'nbe': ['.', '.'], 'nbep': ['.', '.'],
+            'nbut': ['ꂅ', '[ᵐbű]'], 'nbux': ['ꂆ', '[ᵐbú]'], 'nbu': ['ꂇ', '[ᵐbū]'], 'nbup': ['ꂈ', '[ᵐbù]'],
+            'nburx': ['ꂉ', '[ᵐbú̠]'], 'nbur': ['ꂊ', '[ᵐbū̠]'], 'nbyt': ['ꂋ', '[ᵐbɿ̋]'], 'nbyx': ['ꂌ', '[ᵐbɿ́]'],
+            'nby': ['ꂍ', '[ᵐbɿ̄]'], 'nbyp': ['ꂎ', '[ᵐbɿ̀]'], 'nbyrx': ['ꂏ', '[ᵐbɿ̱́]'], 'nbyr': ['ꂐ', '[ᵐbɿ̱̄]'],
+            'hmit': ['ꂑ', '[m̥ɪ̋]'], 'hmix': ['ꂒ', '[m̥ɪ́]'], 'hmi': ['ꂓ', '[m̥ɪ̄]'], 'hmip': ['ꂔ', '[m̥ɪ̀]'],
+            'hmiet': ['.', '.'], 'hmiex': ['ꂕ', '[m̥ɛ́]'], 'hmie': ['ꂖ', '[m̥ɛ̄]'], 'hmiep': ['ꂗ', '[m̥ɛ̀]'],
+            'hmat': ['ꂘ', '[m̥a̋]'], 'hmax': ['ꂙ', '[m̥á]'], 'hma': ['ꂚ', '[m̥ā]'], 'hmap': ['ꂛ', '[m̥à]'],
+            'hmuot': ['.', '.'], 'hmuox': ['ꂜ', '[m̥ɔ́]'], 'hmuo': ['ꂝ', '[m̥ɔ̄]'], 'hmuop': ['ꂞ', '[m̥ɔ̀]'],
+            'hmot': ['ꂟ', '[m̥ʊ̋]'], 'hmox': ['ꂠ', '[m̥ʊ́]'], 'hmo': ['ꂡ', '[m̥ʊ̄]'], 'hmop': ['ꂢ', '[m̥ʊ̀]'],
+            'hmet': ['.', '.'], 'hmex': ['.', '.'], 'hme': ['.', '.'], 'hmep': ['.', '.'],
+            'hmut': ['ꂣ', '[m̥ű]'], 'hmux': ['ꂤ', '[m̥ú]'], 'hmu': ['ꂥ', '[m̥ū]'], 'hmup': ['ꂦ', '[m̥ù]'],
+            'hmurx': ['ꂧ', '[m̥ú̠]'], 'hmur': ['ꂨ', '[m̥ū̠]'], 'hmyt': ['.', '.'], 'hmyx': ['ꂩ', '[m̥ɿ́]'],
+            'hmy': ['ꂪ', '[m̥ɿ̄]'], 'hmyp': ['ꂫ', '[m̥ɿ̀]'], 'hmyrx': ['ꂬ', '[m̥ɿ̱́]'], 'hmyr': ['ꂭ', '[m̥ɿ̱̄]'],
+            'mit': ['ꂮ', '[mɪ̋]'], 'mix': ['ꂯ', '[mɪ́]'], 'mi': ['ꂰ', '[mɪ̄]'], 'mip': ['ꂱ', '[mɪ̀]'],
+            'miet': ['.', '.'], 'miex': ['ꂲ', '[mɛ́]'], 'mie': ['ꂳ', '[mɛ̄]'], 'miep': ['ꂴ', '[mɛ̀]'],
+            'mat': ['ꂵ', '[ma̋]'], 'max': ['ꂶ', '[má]'], 'ma': ['ꂷ', '[mā]'], 'map': ['ꂸ', '[mà]'],
+            'muot': ['ꂹ', '[mɔ̋]'], 'muox': ['ꂺ', '[mɔ́]'], 'muo': ['ꂻ', '[mɔ̄]'], 'muop': ['ꂼ', '[mɔ̀]'],
+            'mot': ['ꂽ', '[mʊ̋]'], 'mox': ['ꂾ', '[mʊ́]'], 'mo': ['ꂿ', '[mʊ̄]'], 'mop': ['ꃀ', '[mʊ̀]'],
+            'met': ['.', '.'], 'mex': ['ꃁ', '[mɯ́]'], 'me': ['ꃂ', '[mɯ̄]'], 'mep': ['.', '.'],
+            'mut': ['ꃃ', '[mű]'], 'mux': ['ꃄ', '[mú]'], 'mu': ['ꃅ', '[mū]'], 'mup': ['ꃆ', '[mù]'],
+            'murx': ['ꃇ', '[mú̠]'], 'mur': ['ꃈ', '[mū̠]'], 'myt': ['ꃉ', '[mɿ̋]'], 'myx': ['ꃊ', '[mɿ́]'],
+            'my': ['ꃋ', '[mɿ̄]'], 'myp': ['ꃌ', '[mɿ̀]'], 'myrx': ['.', '.'], 'myr': ['.', '.'],
+            'fit': ['ꃍ', '[fɪ̋]'], 'fix': ['ꃎ', '[fɪ́]'], 'fi': ['ꃏ', '[fɪ̄]'], 'fip': ['ꃐ', '[fɪ̀]'],
+            'fiet': ['.', '.'], 'fiex': ['.', '.'], 'fie': ['.', '.'], 'fiep': ['.', '.'],
+            'fat': ['ꃑ', '[fa̋]'], 'fax': ['ꃒ', '[fá]'], 'fa': ['ꃓ', '[fā]'], 'fap': ['ꃔ', '[fà]'],
+            'fuot': ['.', '.'], 'fuox': ['.', '.'], 'fuo': ['.', '.'], 'fuop': ['.', '.'],
+            'fot': ['.', '.'], 'fox': ['ꃕ', '[fʊ́]'], 'fo': ['ꃖ', '[fʊ̄]'], 'fop': ['ꃗ', '[fʊ̀]'],
+            'fet': ['.', '.'], 'fex': ['.', '.'], 'fe': ['.', '.'], 'fep': ['.', '.'],
+            'fut': ['ꃘ', '[fű]'], 'fux': ['ꃙ', '[fú]'], 'fu': ['ꃚ', '[fū]'], 'fup': ['ꃛ', '[fù]'],
+            'furx': ['ꃜ', '[fú̠]'], 'fur': ['ꃝ', '[fū̠]'], 'fyt': ['ꃞ', '[fɿ̋]'], 'fyx': ['ꃟ', '[fɿ́]'],
+            'fy': ['ꃠ', '[fɿ̄]'], 'fyp': ['ꃡ', '[fɿ̀]'], 'fyrx': ['.', '.'], 'fyr': ['.', '.'],
+            'vit': ['ꃢ', '[vɪ̋]'], 'vix': ['ꃣ', '[vɪ́]'], 'vi': ['ꃤ', '[vɪ̄]'], 'vip': ['ꃥ', '[vɪ̀]'],
+            'viet': ['ꃦ', '[vɛ̋]'], 'viex': ['ꃧ', '[vɛ́]'], 'vie': ['ꃨ', '[vɛ̄]'], 'viep': ['ꃩ', '[vɛ̀]'],
+            'vat': ['ꃪ', '[va̋]'], 'vax': ['ꃫ', '[vá]'], 'va': ['ꃬ', '[vā]'], 'vap': ['ꃭ', '[và]'],
+            'vuot': ['.', '.'], 'vuox': ['.', '.'], 'vuo': ['.', '.'], 'vuop': ['.', '.'],
+            'vot': ['ꃮ', '[vʊ̋]'], 'vox': ['ꃯ', '[vʊ́]'], 'vo': ['ꃰ', '[vʊ̄]'], 'vop': ['ꃱ', '[vʊ̀]'],
+            'vet': ['.', '.'], 'vex': ['ꃲ', '[vɯ́]'], 've': ['.', '.'], 'vep': ['ꃳ', '[vɯ̀]'],
+            'vut': ['ꃴ', '[vű]'], 'vux': ['ꃵ', '[vú]'], 'vu': ['ꃶ', '[vū]'], 'vup': ['ꃷ', '[vù]'],
+            'vurx': ['ꃸ', '[vú̠]'], 'vur': ['ꃹ', '[vū̠]'], 'vyt': ['ꃺ', '[vɿ̋]'], 'vyx': ['ꃻ', '[vɿ́]'],
+            'vy': ['ꃼ', '[vɿ̄]'], 'vyp': ['ꃽ', '[vɿ̀]'], 'vyrx': ['ꃾ', '[vɿ̱́]'], 'vyr': ['ꃿ', '[vɿ̱̄]'],
+            'dit': ['ꄀ', '[tɪ̋]'], 'dix': ['ꄁ', '[tɪ́]'], 'di': ['ꄂ', '[tɪ̄]'], 'dip': ['ꄃ', '[tɪ̀]'],
+            'diet': ['.', '.'], 'diex': ['ꄄ', '[tɛ́]'], 'die': ['ꄅ', '[tɛ̄]'], 'diep': ['ꄆ', '[tɛ̀]'],
+            'dat': ['ꄇ', '[ta̋]'], 'dax': ['ꄈ', '[tá]'], 'da': ['ꄉ', '[tā]'], 'dap': ['ꄊ', '[tà]'],
+            'duot': ['.', '.'], 'duox': ['ꄋ', '[tɔ́]'], 'duo': ['ꄌ', '[tɔ̄]'], 'duop': ['.', '.'],
+            'dot': ['ꄍ', '[tʊ̋]'], 'dox': ['ꄎ', '[tʊ́]'], 'do': ['ꄏ', '[tʊ̄]'], 'dop': ['ꄐ', '[tʊ̀]'],
+            'det': ['.', '.'], 'dex': ['ꄑ', '[tɯ́]'], 'de': ['ꄒ', '[tɯ̄]'], 'dep': ['ꄓ', '[tɯ̀]'],
+            'dut': ['ꄔ', '[tű]'], 'dux': ['ꄕ', '[tú]'], 'du': ['ꄖ', '[tū]'], 'dup': ['ꄗ', '[tù]'],
+            'durx': ['ꄘ', '[tú̠]'], 'dur': ['ꄙ', '[tū̠]'], 'dyt': ['.', '.'], 'dyx': ['.', '.'],
+            'dy': ['.', '.'], 'dyp': ['.', '.'], 'dyrx': ['.', '.'], 'dyr': ['.', '.'],
+            'tit': ['ꄚ', '[tʰɪ̋]'], 'tix': ['ꄛ', '[tʰɪ́]'], 'ti': ['ꄜ', '[tʰɪ̄]'], 'tip': ['ꄝ', '[tʰɪ̀]'],
+            'tiet': ['.', '.'], 'tiex': ['ꄞ', '[tʰɛ́]'], 'tie': ['ꄟ', '[tʰɛ̄]'], 'tiep': ['ꄠ', '[tʰɛ̀]'],
+            'tat': ['ꄡ', '[tʰa̋]'], 'tax': ['ꄢ', '[tʰá]'], 'ta': ['ꄣ', '[tʰā]'], 'tap': ['ꄤ', '[tʰà]'],
+            'tuot': ['ꄥ', '[tʰɔ̋]'], 'tuox': ['ꄦ', '[tʰɔ́]'], 'tuo': ['ꄧ', '[tʰɔ̄]'], 'tuop': ['ꄨ', '[tʰɔ̀]'],
+            'tot': ['ꄩ', '[tʰʊ̋]'], 'tox': ['ꄪ', '[tʰʊ́]'], 'to': ['ꄫ', '[tʰʊ̄]'], 'top': ['ꄬ', '[tʰʊ̀]'],
+            'tet': ['.', '.'], 'tex': ['ꄭ', '[tʰɯ́]'], 'te': ['ꄮ', '[tʰɯ̄]'], 'tep': ['ꄯ', '[tʰɯ̀]'],
+            'tut': ['ꄰ', '[tʰű]'], 'tux': ['ꄱ', '[tʰú]'], 'tu': ['ꄲ', '[tʰū]'], 'tup': ['ꄳ', '[tʰù]'],
+            'turx': ['ꄴ', '[tʰú̠]'], 'tur': ['ꄵ', '[tʰū̠]'], 'tyt': ['.', '.'], 'tyx': ['.', '.'],
+            'ty': ['.', '.'], 'typ': ['.', '.'], 'tyrx': ['.', '.'], 'tyr': ['.', '.'],
+            'ddit': ['ꄶ', '[dɪ̋]'], 'ddix': ['ꄷ', '[dɪ́]'], 'ddi': ['ꄸ', '[dɪ̄]'], 'ddip': ['ꄹ', '[dɪ̀]'],
+            'ddiet': ['.', '.'], 'ddiex': ['ꄺ', '[dɛ́]'], 'ddie': ['ꄻ', '[dɛ̄]'], 'ddiep': ['ꄼ', '[dɛ̀]'],
+            'ddat': ['ꄽ', '[da̋]'], 'ddax': ['ꄾ', '[dá]'], 'dda': ['ꄿ', '[dā]'], 'ddap': ['ꅀ', '[dà]'],
+            'dduot': ['.', '.'], 'dduox': ['ꅁ', '[dɔ́]'], 'dduo': ['ꅂ', '[dɔ̄]'], 'dduop': ['ꅃ', '[dɔ̀]'],
+            'ddot': ['ꅄ', '[dʊ̋]'], 'ddox': ['ꅅ', '[dʊ́]'], 'ddo': ['ꅆ', '[dʊ̄]'], 'ddop': ['ꅇ', '[dʊ̀]'],
+            'ddet': ['.', '.'], 'ddex': ['ꅈ', '[dɯ́]'], 'dde': ['ꅉ', '[dɯ̄]'], 'ddep': ['ꅊ', '[dɯ̀]'],
+            'ddut': ['ꅋ', '[dű]'], 'ddux': ['ꅌ', '[dú]'], 'ddu': ['ꅍ', '[dū]'], 'ddup': ['ꅎ', '[dù]'],
+            'ddurx': ['ꅏ', '[dú̠]'], 'ddur': ['ꅐ', '[dū̠]'], 'ddyt': ['.', '.'], 'ddyx': ['.', '.'],
+            'ddy': ['.', '.'], 'ddyp': ['.', '.'], 'ddyrx': ['.', '.'], 'ddyr': ['.', '.'],
+            'ndit': ['ꅑ', '[ⁿdɪ̋]'], 'ndix': ['ꅒ', '[ⁿdɪ́]'], 'ndi': ['ꅓ', '[ⁿdɪ̄]'], 'ndip': ['ꅔ', '[ⁿdɪ̀]'],
+            'ndiet': ['.', '.'], 'ndiex': ['ꅕ', '[ⁿdɛ́]'], 'ndie': ['ꅖ', '[ⁿdɛ̄]'], 'ndiep': ['.', '.'],
+            'ndat': ['ꅗ', '[ⁿda̋]'], 'ndax': ['ꅘ', '[ⁿdá]'], 'nda': ['ꅙ', '[ⁿdā]'], 'ndap': ['ꅚ', '[ⁿdà]'],
+            'nduot': ['.', '.'], 'nduox': ['.', '.'], 'nduo': ['.', '.'], 'nduop': ['.', '.'],
+            'ndot': ['ꅛ', '[ⁿdʊ̋]'], 'ndox': ['ꅜ', '[ⁿdʊ́]'], 'ndo': ['ꅝ', '[ⁿdʊ̄]'], 'ndop': ['ꅞ', '[ⁿdʊ̀]'],
+            'ndet': ['.', '.'], 'ndex': ['ꅟ', '[ⁿdɯ́]'], 'nde': ['ꅠ', '[ⁿdɯ̄]'], 'ndep': ['ꅡ', '[ⁿdɯ̀]'],
+            'ndut': ['ꅢ', '[ⁿdű]'], 'ndux': ['ꅣ', '[ⁿdú]'], 'ndu': ['ꅤ', '[ⁿdū]'], 'ndup': ['ꅥ', '[ⁿdù]'],
+            'ndurx': ['ꅦ', '[ⁿdú̠]'], 'ndur': ['ꅧ', '[ⁿdū̠]'], 'ndyt': ['.', '.'], 'ndyx': ['.', '.'],
+            'ndy': ['.', '.'], 'ndyp': ['.', '.'], 'ndyrx': ['.', '.'], 'ndyr': ['.', '.'],
+            'hnit': ['ꅨ', '[n̥ɪ̋]'], 'hnix': ['ꅩ', '[n̥ɪ́]'], 'hni': ['ꅪ', '[n̥ɪ̄]'], 'hnip': ['ꅫ', '[n̥ɪ̀]'],
+            'hniet': ['ꅬ', '[n̥ɛ̋]'], 'hniex': ['ꅭ', '[n̥ɛ́]'], 'hnie': ['ꅮ', '[n̥ɛ̄]'], 'hniep': ['ꅯ', '[n̥ɛ̀]'],
+            'hnat': ['ꅰ', '[n̥a̋]'], 'hnax': ['ꅱ', '[n̥á]'], 'hna': ['ꅲ', '[n̥ā]'], 'hnap': ['ꅳ', '[n̥à]'],
+            'hnuot': ['.', '.'], 'hnuox': ['ꅴ', '[n̥ɔ́]'], 'hnuo': ['ꅵ', '[n̥ɔ̄]'], 'hnuop': ['.', '.'],
+            'hnot': ['ꅶ', '[n̥ʊ̋]'], 'hnox': ['ꅷ', '[n̥ʊ́]'], 'hno': ['.', '.'], 'hnop': ['ꅸ', '[n̥ʊ̀]'],
+            'hnet': ['.', '.'], 'hnex': ['ꅹ', '[n̥ɯ́]'], 'hne': ['ꅺ', '[n̥ɯ̄]'], 'hnep': ['ꅻ', '[n̥ɯ̀]'],
+            'hnut': ['ꅼ', '[n̥ű]'], 'hnux': ['.', '.'], 'hnu': ['.', '.'], 'hnup': ['.', '.'],
+            'hnurx': ['.', '.'], 'hnur': ['.', '.'], 'hnyt': ['.', '.'], 'hnyx': ['.', '.'],
+            'hny': ['.', '.'], 'hnyp': ['.', '.'], 'hnyrx': ['.', '.'], 'hnyr': ['.', '.'],
+            'nit': ['ꅽ', '[nɪ̋]'], 'nix': ['ꅾ', '[nɪ́]'], 'ni': ['ꅿ', '[nɪ̄]'], 'nip': ['ꆀ', '[nɪ̀]'],
+            'niet': ['.', '.'], 'niex': ['ꆁ', '[nɛ́]'], 'nie': ['ꆂ', '[nɛ̄]'], 'niep': ['ꆃ', '[nɛ̀]'],
+            'nat': ['.', '.'], 'nax': ['ꆄ', '[ná]'], 'na': ['ꆅ', '[nā]'], 'nap': ['ꆆ', '[nà]'],
+            'nuot': ['.', '.'], 'nuox': ['ꆇ', '[nɔ́]'], 'nuo': ['ꆈ', '[nɔ̄]'], 'nuop': ['ꆉ', '[nɔ̀]'],
+            'not': ['ꆊ', '[nʊ̋]'], 'nox': ['ꆋ', '[nʊ́]'], 'no': ['ꆌ', '[nʊ̄]'], 'nop': ['ꆍ', '[nʊ̀]'],
+            'net': ['.', '.'], 'nex': ['ꆎ', '[nɯ́]'], 'ne': ['ꆏ', '[nɯ̄]'], 'nep': ['ꆐ', '[nɯ̀]'],
+            'nut': ['ꆑ', '[nű]'], 'nux': ['ꆒ', '[nú]'], 'nu': ['ꆓ', '[nū]'], 'nup': ['ꆔ', '[nù]'],
+            'nurx': ['ꆕ', '[nú̠]'], 'nur': ['ꆖ', '[nū̠]'], 'nyt': ['.', '.'], 'nyx': ['.', '.'],
+            'ny': ['.', '.'], 'nyp': ['.', '.'], 'nyrx': ['.', '.'], 'nyr': ['.', '.'],
+            'hlit': ['ꆗ', '[l̥ɪ̋]'], 'hlix': ['ꆘ', '[l̥ɪ́]'], 'hli': ['ꆙ', '[l̥ɪ̄]'], 'hlip': ['ꆚ', '[l̥ɪ̀]'],
+            'hliet': ['.', '.'], 'hliex': ['ꆛ', '[l̥ɛ́]'], 'hlie': ['ꆜ', '[l̥ɛ̄]'], 'hliep': ['ꆝ', '[l̥ɛ̀]'],
+            'hlat': ['ꆞ', '[l̥a̋]'], 'hlax': ['ꆟ', '[l̥á]'], 'hla': ['ꆠ', '[l̥ā]'], 'hlap': ['ꆡ', '[l̥à]'],
+            'hluot': ['.', '.'], 'hluox': ['ꆢ', '[l̥ɔ́]'], 'hluo': ['ꆣ', '[l̥ɔ̄]'], 'hluop': ['ꆤ', '[l̥ɔ̀]'],
+            'hlot': ['.', '.'], 'hlox': ['ꆥ', '[l̥ʊ́]'], 'hlo': ['ꆦ', '[l̥ʊ̄]'], 'hlop': ['ꆧ', '[l̥ʊ̀]'],
+            'hlet': ['.', '.'], 'hlex': ['ꆨ', '[l̥ɯ́]'], 'hle': ['ꆩ', '[l̥ɯ̄]'], 'hlep': ['ꆪ', '[l̥ɯ̀]'],
+            'hlut': ['ꆫ', '[l̥ű]'], 'hlux': ['ꆬ', '[l̥ú]'], 'hlu': ['ꆭ', '[l̥ū]'], 'hlup': ['ꆮ', '[l̥ù]'],
+            'hlurx': ['ꆯ', '[l̥ú̠]'], 'hlur': ['ꆰ', '[l̥ū̠]'], 'hlyt': ['ꆱ', '[l̥ɿ̋]'], 'hlyx': ['ꆲ', '[l̥ɿ́]'],
+            'hly': ['ꆳ', '[l̥ɿ̄]'], 'hlyp': ['ꆴ', '[l̥ɿ̀]'], 'hlyrx': ['ꆵ', '[l̥ɿ̱́]'], 'hlyr': ['ꆶ', '[l̥ɿ̱̄]'],
+            'lit': ['ꆷ', '[lɪ̋]'], 'lix': ['ꆸ', '[lɪ́]'], 'li': ['ꆹ', '[lɪ̄]'], 'lip': ['ꆺ', '[lɪ̀]'],
+            'liet': ['ꆻ', '[lɛ̋]'], 'liex': ['ꆼ', '[lɛ́]'], 'lie': ['ꆽ', '[lɛ̄]'], 'liep': ['ꆾ', '[lɛ̀]'],
+            'lat': ['ꆿ', '[la̋]'], 'lax': ['ꇀ', '[lá]'], 'la': ['ꇁ', '[lā]'], 'lap': ['ꇂ', '[là]'],
+            'luot': ['ꇃ', '[lɔ̋]'], 'luox': ['ꇄ', '[lɔ́]'], 'luo': ['ꇅ', '[lɔ̄]'], 'luop': ['ꇆ', '[lɔ̀]'],
+            'lot': ['ꇇ', '[lʊ̋]'], 'lox': ['ꇈ', '[lʊ́]'], 'lo': ['ꇉ', '[lʊ̄]'], 'lop': ['ꇊ', '[lʊ̀]'],
+            'let': ['.', '.'], 'lex': ['ꇋ', '[lɯ́]'], 'le': ['ꇌ', '[lɯ̄]'], 'lep': ['ꇍ', '[lɯ̀]'],
+            'lut': ['ꇎ', '[lű]'], 'lux': ['ꇏ', '[lú]'], 'lu': ['ꇐ', '[lū]'], 'lup': ['ꇑ', '[lù]'],
+            'lurx': ['ꇒ', '[lú̠]'], 'lur': ['ꇓ', '[lū̠]'], 'lyt': ['ꇔ', '[lɿ̋]'], 'lyx': ['ꇕ', '[lɿ́]'],
+            'ly': ['ꇖ', '[lɿ̄]'], 'lyp': ['ꇗ', '[lɿ̀]'], 'lyrx': ['ꇘ', '[lɿ̱́]'], 'lyr': ['ꇙ', '[lɿ̱̄]'],
+            'git': ['ꇚ', '[kɪ̋]'], 'gix': ['ꇛ', '[kɪ́]'], 'gi': ['ꇜ', '[kɪ̄]'], 'gip': ['ꇝ', '[kɪ̀]'],
+            'giet': ['ꇞ', '[kɛ̋]'], 'giex': ['ꇟ', '[kɛ́]'], 'gie': ['ꇠ', '[kɛ̄]'], 'giep': ['ꇡ', '[kɛ̀]'],
+            'gat': ['ꇢ', '[ka̋]'], 'gax': ['ꇣ', '[ká]'], 'ga': ['ꇤ', '[kā]'], 'gap': ['ꇥ', '[kà]'],
+            'guot': ['ꇦ', '[kɔ̋]'], 'guox': ['ꇧ', '[kɔ́]'], 'guo': ['ꇨ', '[kɔ̄]'], 'guop': ['ꇩ', '[kɔ̀]'],
+            'got': ['ꇪ', '[kʊ̋]'], 'gox': ['ꇫ', '[kʊ́]'], 'go': ['ꇬ', '[kʊ̄]'], 'gop': ['ꇭ', '[kʊ̀]'],
+            'get': ['ꇮ', '[kɯ̋]'], 'gex': ['ꇯ', '[kɯ́]'], 'ge': ['ꇰ', '[kɯ̄]'], 'gep': ['ꇱ', '[kɯ̀]'],
+            'gut': ['ꇲ', '[kű]'], 'gux': ['ꇳ', '[kú]'], 'gu': ['ꇴ', '[kū]'], 'gup': ['ꇵ', '[kù]'],
+            'gurx': ['ꇶ', '[kú̠]'], 'gur': ['ꇷ', '[kū̠]'], 'gyt': ['.', '.'], 'gyx': ['.', '.'],
+            'gy': ['.', '.'], 'gyp': ['.', '.'], 'gyrx': ['.', '.'], 'gyr': ['.', '.'],
+            'kit': ['ꇸ', '[kʰɪ̋]'], 'kix': ['ꇹ', '[kʰɪ́]'], 'ki': ['ꇺ', '[kʰɪ̄]'], 'kip': ['ꇻ', '[kʰɪ̀]'],
+            'kiet': ['.', '.'], 'kiex': ['ꇼ', '[kʰɛ́]'], 'kie': ['ꇽ', '[kʰɛ̄]'], 'kiep': ['ꇾ', '[kʰɛ̀]'],
+            'kat': ['ꇿ', '[kʰa̋]'], 'kax': ['ꈀ', '[kʰá]'], 'ka': ['ꈁ', '[kʰā]'], 'kap': ['ꈂ', '[kʰà]'],
+            'kuot': ['.', '.'], 'kuox': ['ꈃ', '[kʰɔ́]'], 'kuo': ['ꈄ', '[kʰɔ̄]'], 'kuop': ['ꈅ', '[kʰɔ̀]'],
+            'kot': ['ꈆ', '[kʰʊ̋]'], 'kox': ['ꈇ', '[kʰʊ́]'], 'ko': ['ꈈ', '[kʰʊ̄]'], 'kop': ['ꈉ', '[kʰʊ̀]'],
+            'ket': ['ꈊ', '[kʰɯ̋]'], 'kex': ['ꈋ', '[kʰɯ́]'], 'ke': ['ꈌ', '[kʰɯ̄]'], 'kep': ['ꈍ', '[kʰɯ̀]'],
+            'kut': ['ꈎ', '[kʰű]'], 'kux': ['ꈏ', '[kʰú]'], 'ku': ['ꈐ', '[kʰū]'], 'kup': ['ꈑ', '[kʰù]'],
+            'kurx': ['ꈒ', '[kʰú̠]'], 'kur': ['ꈓ', '[kʰū̠]'], 'kyt': ['.', '.'], 'kyx': ['.', '.'],
+            'ky': ['.', '.'], 'kyp': ['.', '.'], 'kyrx': ['.', '.'], 'kyr': ['.', '.'],
+            'ggit': ['ꈔ', '[ɡɪ̋]'], 'ggix': ['ꈕ', '[ɡɪ́]'], 'ggi': ['ꈖ', '[ɡɪ̄]'], 'ggip': ['.', '.'],
+            'ggiet': ['.', '.'], 'ggiex': ['ꈗ', '[ɡɛ́]'], 'ggie': ['ꈘ', '[ɡɛ̄]'], 'ggiep': ['ꈙ', '[ɡɛ̀]'],
+            'ggat': ['ꈚ', '[ɡa̋]'], 'ggax': ['ꈛ', '[ɡá]'], 'gga': ['ꈜ', '[ɡā]'], 'ggap': ['ꈝ', '[ɡà]'],
+            'gguot': ['ꈞ', '[ɡɔ̋]'], 'gguox': ['ꈟ', '[ɡɔ́]'], 'gguo': ['ꈠ', '[ɡɔ̄]'], 'gguop': ['ꈡ', '[ɡɔ̀]'],
+            'ggot': ['ꈢ', '[ɡʊ̋]'], 'ggox': ['ꈣ', '[ɡʊ́]'], 'ggo': ['ꈤ', '[ɡʊ̄]'], 'ggop': ['ꈥ', '[ɡʊ̀]'],
+            'gget': ['ꈦ', '[ɡɯ̋]'], 'ggex': ['ꈧ', '[ɡɯ́]'], 'gge': ['ꈨ', '[ɡɯ̄]'], 'ggep': ['ꈩ', '[ɡɯ̀]'],
+            'ggut': ['ꈪ', '[ɡű]'], 'ggux': ['ꈫ', '[ɡú]'], 'ggu': ['ꈬ', '[ɡū]'], 'ggup': ['ꈭ', '[ɡù]'],
+            'ggurx': ['ꈮ', '[ɡú̠]'], 'ggur': ['ꈯ', '[ɡū̠]'], 'ggyt': ['.', '.'], 'ggyx': ['.', '.'],
+            'ggy': ['.', '.'], 'ggyp': ['.', '.'], 'ggyrx': ['.', '.'], 'ggyr': ['.', '.'],
+            'mgit': ['.', '.'], 'mgix': ['.', '.'], 'mgi': ['.', '.'], 'mgip': ['.', '.'], 'mgiet': ['.', '.'],
+            'mgiex': ['ꈰ', '[ᵑɡɛ́]'], 'mgie': ['ꈱ', '[ᵑɡɛ̄]'], 'mgiep': ['.', '.'],
+            'mgat': ['ꈲ', '[ᵑɡa̋]'], 'mgax': ['ꈳ', '[ᵑɡá]'], 'mga': ['ꈴ', '[ᵑɡā]'], 'mgap': ['ꈵ', '[ᵑɡà]'],
+            'mguot': ['.', '.'], 'mguox': ['ꈶ', '[ᵑɡɔ́]'], 'mguo': ['ꈷ', '[ᵑɡɔ̄]'], 'mguop': ['ꈸ', '[ᵑɡɔ̀]'],
+            'mgot': ['ꈹ', '[ᵑɡʊ̋]'], 'mgox': ['ꈺ', '[ᵑɡʊ́]'], 'mgo': ['ꈻ', '[ᵑɡʊ̄]'], 'mgop': ['ꈼ', '[ᵑɡʊ̀]'],
+            'mget': ['.', '.'], 'mgex': ['ꈽ', '[ᵑɡɯ́]'], 'mge': ['ꈾ', '[ᵑɡɯ̄]'], 'mgep': ['ꈿ', '[ᵑɡɯ̀]'],
+            'mgut': ['ꉀ', '[ᵑɡű]'], 'mgux': ['ꉁ', '[ᵑɡú]'], 'mgu': ['ꉂ', '[ᵑɡū]'], 'mgup': ['ꉃ', '[ᵑɡù]'],
+            'mgurx': ['ꉄ', '[ᵑɡú̠]'], 'mgur': ['ꉅ', '[ᵑɡū̠]'], 'mgyt': ['.', '.'], 'mgyx': ['.', '.'],
+            'mgy': ['.', '.'], 'mgyp': ['.', '.'], 'mgyrx': ['.', '.'], 'mgyr': ['.', '.'],
+            'hxit': ['ꉆ', '[hɪ̋]'], 'hxix': ['ꉇ', '[hɪ́]'], 'hxi': ['ꉈ', '[hɪ̄]'], 'hxip': ['ꉉ', '[hɪ̀]'],
+            'hxiet': ['ꉊ', '[hɛ̋]'], 'hxiex': ['ꉋ', '[hɛ́]'], 'hxie': ['ꉌ', '[hɛ̄]'], 'hxiep': ['ꉍ', '[hɛ̀]'],
+            'hxat': ['ꉎ', '[ha̋]'], 'hxax': ['ꉏ', '[há]'], 'hxa': ['ꉐ', '[hā]'], 'hxap': ['ꉑ', '[hà]'],
+            'hxuot': ['ꉒ', '[hɔ̋]'], 'hxuox': ['ꉓ', '[hɔ́]'], 'hxuo': ['ꉔ', '[hɔ̄]'], 'hxuop': ['ꉕ', '[hɔ̀]'],
+            'hxot': ['ꉖ', '[hʊ̋]'], 'hxox': ['ꉗ', '[hʊ́]'], 'hxo': ['ꉘ', '[hʊ̄]'], 'hxop': ['ꉙ', '[hʊ̀]'],
+            'hxet': ['.', '.'], 'hxex': ['ꉚ', '[hɯ́]'], 'hxe': ['ꉛ', '[hɯ̄]'], 'hxep': ['ꉜ', '[hɯ̀]'],
+            'hxut': ['.', '.'], 'hxux': ['.', '.'], 'hxu': ['.', '.'], 'hxup': ['.', '.'],
+            'hxurx': ['.', '.'], 'hxur': ['.', '.'], 'hxyt': ['.', '.'], 'hxyx': ['.', '.'],
+            'hxy': ['.', '.'], 'hxyp': ['.', '.'], 'hxyrx': ['.', '.'], 'hxyr': ['.', '.'],
+            'ngit': ['.', '.'], 'ngix': ['.', '.'], 'ngi': ['.', '.'], 'ngip': ['.', '.'], 'ngiet': ['.', '.'],
+            'ngiex': ['ꉝ', '[ŋɛ́]'], 'ngie': ['ꉞ', '[ŋɛ̄]'], 'ngiep': ['ꉟ', '[ŋɛ̀]'],
+            'ngat': ['ꉠ', '[ŋa̋]'], 'ngax': ['ꉡ', '[ŋá]'], 'nga': ['ꉢ', '[ŋā]'], 'ngap': ['ꉣ', '[ŋà]'],
+            'nguot': ['ꉤ', '[ŋɔ̋]'], 'nguox': ['ꉥ', '[ŋɔ́]'], 'nguo': ['ꉦ', '[ŋɔ̄]'], 'nguop': ['.', '.'],
+            'ngot': ['ꉧ', '[ŋʊ̋]'], 'ngox': ['ꉨ', '[ŋʊ́]'], 'ngo': ['ꉩ', '[ŋʊ̄]'], 'ngop': ['ꉪ', '[ŋʊ̀]'],
+            'nget': ['.', '.'], 'ngex': ['ꉫ', '[ŋɯ́]'], 'nge': ['ꉬ', '[ŋɯ̄]'], 'ngep': ['ꉭ', '[ŋɯ̀]'],
+            'ngut': ['.', '.'], 'ngux': ['.', '.'], 'ngu': ['.', '.'], 'ngup': ['.', '.'],
+            'ngurx': ['.', '.'], 'ngur': ['.', '.'], 'ngyt': ['.', '.'], 'ngyx': ['.', '.'],
+            'ngy': ['.', '.'], 'ngyp': ['.', '.'], 'ngyrx': ['.', '.'], 'ngyr': ['.', '.'],
+            'hit': ['ꉮ', '[xɪ̋]'], 'hix': ['.', '.'], 'hi': ['.', '.'], 'hip': ['.', '.'], 'hiet': ['.', '.'],
+            'hiex': ['ꉯ', '[xɛ́]'], 'hie': ['ꉰ', '[xɛ̄]'], 'hiep': ['.', '.'],
+            'hat': ['ꉱ', '[xa̋]'], 'hax': ['ꉲ', '[xá]'], 'ha': ['ꉳ', '[xā]'], 'hap': ['ꉴ', '[xà]'],
+            'huot': ['ꉵ', '[xɔ̋]'], 'huox': ['ꉶ', '[xɔ́]'], 'huo': ['ꉷ', '[xɔ̄]'], 'huop': ['ꉸ', '[xɔ̀]'],
+            'hot': ['ꉹ', '[xʊ̋]'], 'hox': ['ꉺ', '[xʊ́]'], 'ho': ['ꉻ', '[xʊ̄]'], 'hop': ['ꉼ', '[xʊ̀]'],
+            'het': ['.', '.'], 'hex': ['ꉽ', '[xɯ́]'], 'he': ['ꉾ', '[xɯ̄]'], 'hep': ['ꉿ', '[xɯ̀]'],
+            'hut': ['.', '.'], 'hux': ['.', '.'], 'hu': ['.', '.'], 'hup': ['.', '.'],
+            'hurx': ['.', '.'], 'hur': ['.', '.'], 'hyt': ['.', '.'], 'hyx': ['.', '.'],
+            'hy': ['.', '.'], 'hyp': ['.', '.'], 'hyrx': ['.', '.'], 'hyr': ['.', '.'],
+            'wit': ['.', '.'], 'wix': ['.', '.'], 'wi': ['.', '.'], 'wip': ['.', '.'],
+            'wiet': ['.', '.'], 'wiex': ['.', '.'], 'wie': ['.', '.'], 'wiep': ['.', '.'],
+            'wat': ['ꊀ', '[ɣa̋]'], 'wax': ['ꊁ', '[ɣá]'], 'wa': ['ꊂ', '[ɣā]'], 'wap': ['ꊃ', '[ɣà]'],
+            'wuot': ['.', '.'], 'wuox': ['ꊄ', '[ɣɔ́]'], 'wuo': ['ꊅ', '[ɣɔ̄]'], 'wuop': ['ꊆ', '[ɣɔ̀]'],
+            'wot': ['.', '.'], 'wox': ['ꊇ', '[ɣʊ́]'], 'wo': ['ꊈ', '[ɣʊ̄]'], 'wop': ['ꊉ', '[ɣʊ̀]'],
+            'wet': ['.', '.'], 'wex': ['ꊊ', '[ɣɯ́]'], 'we': ['ꊋ', '[ɣɯ̄]'], 'wep': ['ꊌ', '[ɣɯ̀]'],
+            'wut': ['.', '.'], 'wux': ['.', '.'], 'wu': ['.', '.'], 'wup': ['.', '.'],
+            'wurx': ['.', '.'], 'wur': ['.', '.'], 'wyt': ['.', '.'], 'wyx': ['.', '.'],
+            'wy': ['.', '.'], 'wyp': ['.', '.'], 'wyrx': ['.', '.'], 'wyr': ['.', '.'],
+            'zit': ['ꊍ', '[ʦɪ̋]'], 'zix': ['ꊎ', '[ʦɪ́]'], 'zi': ['ꊏ', '[ʦɪ̄]'], 'zip': ['ꊐ', '[ʦɪ̀]'],
+            'ziet': ['.', '.'], 'ziex': ['ꊑ', '[ʦɛ́]'], 'zie': ['ꊒ', '[ʦɛ̄]'], 'ziep': ['ꊓ', '[ʦɛ̀]'],
+            'zat': ['ꊔ', '[ʦa̋]'], 'zax': ['ꊕ', '[ʦá]'], 'za': ['ꊖ', '[ʦā]'], 'zap': ['ꊗ', '[ʦà]'],
+            'zuot': ['.', '.'], 'zuox': ['ꊘ', '[ʦɔ́]'], 'zuo': ['ꊙ', '[ʦɔ̄]'], 'zuop': ['ꊚ', '[ʦɔ̀]'],
+            'zot': ['ꊛ', '[ʦʊ̋]'], 'zox': ['ꊜ', '[ʦʊ́]'], 'zo': ['ꊝ', '[ʦʊ̄]'], 'zop': ['ꊞ', '[ʦʊ̀]'],
+            'zet': ['.', '.'], 'zex': ['ꊟ', '[ʦɯ́]'], 'ze': ['ꊠ', '[ʦɯ̄]'], 'zep': ['ꊡ', '[ʦɯ̀]'],
+            'zut': ['ꊢ', '[ʦű]'], 'zux': ['ꊣ', '[ʦú]'], 'zu': ['ꊤ', '[ʦū]'], 'zup': ['ꊥ', '[ʦù]'],
+            'zurx': ['ꊦ', '[ʦú̠]'], 'zur': ['ꊧ', '[ʦū̠]'], 'zyt': ['ꊨ', '[ʦɿ̋]'], 'zyx': ['ꊩ', '[ʦɿ́]'],
+            'zy': ['ꊪ', '[ʦɿ̄]'], 'zyp': ['ꊫ', '[ʦɿ̀]'], 'zyrx': ['ꊬ', '[ʦɿ̱́]'], 'zyr': ['ꊭ', '[ʦɿ̱̄]'],
+            'cit': ['ꊮ', '[ʦʰɪ̋]'], 'cix': ['ꊯ', '[ʦʰɪ́]'], 'ci': ['ꊰ', '[ʦʰɪ̄]'], 'cip': ['ꊱ', '[ʦʰɪ̀]'],
+            'ciet': ['ꊲ', '[ʦʰɛ̋]'], 'ciex': ['ꊳ', '[ʦʰɛ́]'], 'cie': ['ꊴ', '[ʦʰɛ̄]'], 'ciep': ['ꊵ', '[ʦʰɛ̀]'],
+            'cat': ['ꊶ', '[ʦʰa̋]'], 'cax': ['ꊷ', '[ʦʰá]'], 'ca': ['ꊸ', '[ʦʰā]'], 'cap': ['ꊹ', '[ʦʰà]'],
+            'cuot': ['.', '.'], 'cuox': ['ꊺ', '[ʦʰɔ́]'], 'cuo': ['ꊻ', '[ʦʰɔ̄]'], 'cuop': ['ꊼ', '[ʦʰɔ̀]'],
+            'cot': ['ꊽ', '[ʦʰʊ̋]'], 'cox': ['ꊾ', '[ʦʰʊ́]'], 'co': ['ꊿ', '[ʦʰʊ̄]'], 'cop': ['ꋀ', '[ʦʰʊ̀]'],
+            'cet': ['.', '.'], 'cex': ['ꋁ', '[ʦʰɯ́]'], 'ce': ['ꋂ', '[ʦʰɯ̄]'], 'cep': ['ꋃ', '[ʦʰɯ̀]'],
+            'cut': ['ꋄ', '[ʦʰű]'], 'cux': ['ꋅ', '[ʦʰú]'], 'cu': ['ꋆ', '[ʦʰū]'], 'cup': ['ꋇ', '[ʦʰù]'],
+            'curx': ['ꋈ', '[ʦʰú̠]'], 'cur': ['ꋉ', '[ʦʰū̠]'], 'cyt': ['ꋊ', '[ʦʰɿ̋]'], 'cyx': ['ꋋ', '[ʦʰɿ́]'],
+            'cy': ['ꋌ', '[ʦʰɿ̄]'], 'cyp': ['ꋍ', '[ʦʰɿ̀]'], 'cyrx': ['ꋎ', '[ʦʰɿ̱́]'], 'cyr': ['ꋏ', '[ʦʰɿ̱̄]'],
+            'zzit': ['ꋐ', '[ʣɪ̋]'], 'zzix': ['ꋑ', '[ʣɪ́]'], 'zzi': ['ꋒ', '[ʣɪ̄]'], 'zzip': ['ꋓ', '[ʣɪ̀]'],
+            'zziet': ['ꋔ', '[ʣɛ̋]'], 'zziex': ['ꋕ', '[ʣɛ́]'], 'zzie': ['ꋖ', '[ʣɛ̄]'], 'zziep': ['ꋗ', '[ʣɛ̀]'],
+            'zzat': ['ꋘ', '[ʣa̋]'], 'zzax': ['ꋙ', '[ʣá]'], 'zza': ['ꋚ', '[ʣā]'], 'zzap': ['ꋛ', '[ʣà]'],
+            'zzuot': ['.', '.'], 'zzuox': ['.', '.'], 'zzuo': ['.', '.'], 'zzuop': ['.', '.'],
+            'zzot': ['.', '.'], 'zzox': ['ꋜ', '[ʣʊ́]'], 'zzo': ['ꋝ', '[ʣʊ̄]'], 'zzop': ['ꋞ', '[ʣʊ̀]'],
+            'zzet': ['.', '.'], 'zzex': ['ꋟ', '[ʣɯ́]'], 'zze': ['ꋠ', '[ʣɯ̄]'], 'zzep': ['ꋡ', '[ʣɯ̀]'],
+            'zzut': ['.', '.'], 'zzux': ['ꋢ', '[ʣú]'], 'zzu': ['ꋣ', '[ʣū]'], 'zzup': ['ꋤ', '[ʣù]'],
+            'zzurx': ['ꋥ', '[ʣú̠]'], 'zzur': ['ꋦ', '[ʣū̠]'], 'zzyt': ['ꋧ', '[ʣɿ̋]'], 'zzyx': ['ꋨ', '[ʣɿ́]'],
+            'zzy': ['ꋩ', '[ʣɿ̄]'], 'zzyp': ['ꋪ', '[ʣɿ̀]'], 'zzyrx': ['ꋫ', '[ʣɿ̱́]'], 'zzyr': ['ꋬ', '[ʣɿ̱̄]'],
+            'nzit': ['ꋭ', '[ⁿʣɪ̋]'], 'nzix': ['ꋮ', '[ⁿʣɪ́]'], 'nzi': ['ꋯ', '[ⁿʣɪ̄]'], 'nzip': ['ꋰ', '[ⁿʣɪ̀]'],
+            'nziet': ['.', '.'], 'nziex': ['ꋱ', '[ⁿʣɛ́]'], 'nzie': ['ꋲ', '[ⁿʣɛ̄]'], 'nziep': ['ꋳ', '[ⁿʣɛ̀]'],
+            'nzat': ['ꋴ', '[ⁿʣa̋]'], 'nzax': ['ꋵ', '[ⁿʣá]'], 'nza': ['ꋶ', '[ⁿʣā]'], 'nzap': ['ꋷ', '[ⁿʣà]'],
+            'nzuot': ['.', '.'], 'nzuox': ['ꋸ', '[ⁿʣɔ́]'], 'nzuo': ['ꋹ', '[ⁿʣɔ̄]'], 'nzuop': ['.', '.'],
+            'nzot': ['.', '.'], 'nzox': ['ꋺ', '[ⁿʣʊ́]'], 'nzo': ['.', '.'], 'nzop': ['ꋻ', '[ⁿʣʊ̀]'],
+            'nzet': ['.', '.'], 'nzex': ['ꋼ', '[ⁿʣɯ́]'], 'nze': ['ꋽ', '[ⁿʣɯ̄]'], 'nzep': ['.', '.'],
+            'nzut': ['.', '.'], 'nzux': ['ꋾ', '[ⁿʣú]'], 'nzu': ['ꋿ', '[ⁿʣū]'], 'nzup': ['ꌀ', '[ⁿʣù]'],
+            'nzurx': ['ꌁ', '[ⁿʣú̠]'], 'nzur': ['ꌂ', '[ⁿʣū̠]'], 'nzyt': ['ꌃ', '[ⁿʣɿ̋]'], 'nzyx': ['ꌄ', '[ⁿʣɿ́]'],
+            'nzy': ['ꌅ', '[ⁿʣɿ̄]'], 'nzyp': ['ꌆ', '[ⁿʣɿ̀]'], 'nzyrx': ['ꌇ', '[ⁿʣɿ̱́]'], 'nzyr': ['ꌈ', '[ⁿʣɿ̱̄]'],
+            'sit': ['ꌉ', '[sɪ̋]'], 'six': ['ꌊ', '[sɪ́]'], 'si': ['ꌋ', '[sɪ̄]'], 'sip': ['ꌌ', '[sɪ̀]'],
+            'siet': ['.', '.'], 'siex': ['ꌍ', '[sɛ́]'], 'sie': ['ꌎ', '[sɛ̄]'], 'siep': ['ꌏ', '[sɛ̀]'],
+            'sat': ['ꌐ', '[sa̋]'], 'sax': ['ꌑ', '[sá]'], 'sa': ['ꌒ', '[sā]'], 'sap': ['ꌓ', '[sà]'],
+            'suot': ['.', '.'], 'suox': ['ꌔ', '[sɔ́]'], 'suo': ['ꌕ', '[sɔ̄]'], 'suop': ['ꌖ', '[sɔ̀]'],
+            'sot': ['ꌗ', '[sʊ̋]'], 'sox': ['ꌘ', '[sʊ́]'], 'so': ['ꌙ', '[sʊ̄]'], 'sop': ['ꌚ', '[sʊ̀]'],
+            'set': ['.', '.'], 'sex': ['ꌛ', '[sɯ́]'], 'se': ['ꌜ', '[sɯ̄]'], 'sep': ['ꌝ', '[sɯ̀]'],
+            'sut': ['ꌞ', '[sű]'], 'sux': ['ꌟ', '[sú]'], 'su': ['ꌠ', '[sū]'], 'sup': ['ꌡ', '[sù]'],
+            'surx': ['ꌢ', '[sú̠]'], 'sur': ['ꌣ', '[sū̠]'], 'syt': ['ꌤ', '[sɿ̋]'], 'syx': ['ꌥ', '[sɿ́]'],
+            'sy': ['ꌦ', '[sɿ̄]'], 'syp': ['ꌧ', '[sɿ̀]'], 'syrx': ['ꌨ', '[sɿ̱́]'], 'syr': ['ꌩ', '[sɿ̱̄]'],
+            'ssit': ['ꌪ', '[zɪ̋]'], 'ssix': ['ꌫ', '[zɪ́]'], 'ssi': ['ꌬ', '[zɪ̄]'], 'ssip': ['ꌭ', '[zɪ̀]'],
+            'ssiet': ['.', '.'], 'ssiex': ['ꌮ', '[zɛ́]'], 'ssie': ['ꌯ', '[zɛ̄]'], 'ssiep': ['ꌰ', '[zɛ̀]'],
+            'ssat': ['ꌱ', '[za̋]'], 'ssax': ['ꌲ', '[zá]'], 'ssa': ['ꌳ', '[zā]'], 'ssap': ['ꌴ', '[zà]'],
+            'ssuot': ['.', '.'], 'ssuox': ['.', '.'], 'ssuo': ['.', '.'], 'ssuop': ['.', '.'],
+            'ssot': ['ꌵ', '[zʊ̋]'], 'ssox': ['ꌶ', '[zʊ́]'], 'sso': ['ꌷ', '[zʊ̄]'], 'ssop': ['ꌸ', '[zʊ̀]'],
+            'sset': ['.', '.'], 'ssex': ['ꌹ', '[zɯ́]'], 'sse': ['ꌺ', '[zɯ̄]'], 'ssep': ['ꌻ', '[zɯ̀]'],
+            'ssut': ['ꌼ', '[zű]'], 'ssux': ['ꌽ', '[zú]'], 'ssu': ['ꌾ', '[zū]'], 'ssup': ['ꌿ', '[zù]'],
+            'ssurx': ['.', '.'], 'ssur': ['.', '.'], 'ssyt': ['ꍀ', '[zɿ̋]'], 'ssyx': ['ꍁ', '[zɿ́]'],
+            'ssy': ['ꍂ', '[zɿ̄]'], 'ssyp': ['ꍃ', '[zɿ̀]'], 'ssyrx': ['ꍄ', '[zɿ̱́]'], 'ssyr': ['ꍅ', '[zɿ̱̄]'],
+            'zhit': ['.', '.'], 'zhix': ['.', '.'], 'zhi': ['.', '.'], 'zhip': ['.', '.'],
+            'zhiet': ['.', '.'], 'zhiex': ['.', '.'], 'zhie': ['.', '.'], 'zhiep': ['.', '.'],
+            'zhat': ['ꍆ', '[ꭧa̋]'], 'zhax': ['ꍇ', '[ꭧá]'], 'zha': ['ꍈ', '[ꭧā]'], 'zhap': ['ꍉ', '[ꭧà]'],
+            'zhuot': ['.', '.'], 'zhuox': ['ꍊ', '[ꭧɔ́]'], 'zhuo': ['ꍋ', '[ꭧɔ̄]'], 'zhuop': ['ꍌ', '[ꭧɔ̀]'],
+            'zhot': ['ꍍ', '[ꭧʊ̋]'], 'zhox': ['ꍎ', '[ꭧʊ́]'], 'zho': ['ꍏ', '[ꭧʊ̄]'], 'zhop': ['ꍐ', '[ꭧʊ̀]'],
+            'zhet': ['ꍑ', '[ꭧɯ̋]'], 'zhex': ['ꍒ', '[ꭧɯ́]'], 'zhe': ['ꍓ', '[ꭧɯ̄]'], 'zhep': ['ꍔ', '[ꭧɯ̀]'],
+            'zhut': ['ꍕ', '[ꭧű]'], 'zhux': ['ꍖ', '[ꭧú]'], 'zhu': ['ꍗ', '[ꭧū]'], 'zhup': ['ꍘ', '[ꭧù]'],
+            'zhurx': ['ꍙ', '[ꭧú̠]'], 'zhur': ['ꍚ', '[ꭧū̠]'], 'zhyt': ['ꍛ', '[ꭧɿ̋]'], 'zhyx': ['ꍜ', '[ꭧɿ́]'],
+            'zhy': ['ꍝ', '[ꭧɿ̄]'], 'zhyp': ['ꍞ', '[ꭧɿ̀]'], 'zhyrx': ['ꍟ', '[ꭧɿ̱́]'], 'zhyr': ['ꍠ', '[ꭧɿ̱̄]'],
+            'chit': ['.', '.'], 'chix': ['.', '.'], 'chi': ['.', '.'], 'chip': ['.', '.'],
+            'chiet': ['.', '.'], 'chiex': ['.', '.'], 'chie': ['.', '.'], 'chiep': ['.', '.'],
+            'chat': ['ꍡ', '[ꭧʰa̋]'], 'chax': ['ꍢ', '[ꭧʰá]'], 'cha': ['ꍣ', '[ꭧʰā]'], 'chap': ['ꍤ', '[ꭧʰà]'],
+            'chuot': ['ꍥ', '[ꭧʰɔ̋]'], 'chuox': ['ꍦ', '[ꭧʰɔ́]'], 'chuo': ['ꍧ', '[ꭧʰɔ̄]'], 'chuop': ['ꍨ', '[ꭧʰɔ̀]'],
+            'chot': ['ꍩ', '[ꭧʰʊ̋]'], 'chox': ['ꍪ', '[ꭧʰʊ́]'], 'cho': ['ꍫ', '[ꭧʰʊ̄]'], 'chop': ['ꍬ', '[ꭧʰʊ̀]'],
+            'chet': ['ꍭ', '[ꭧʰɯ̋]'], 'chex': ['ꍮ', '[ꭧʰɯ́]'], 'che': ['ꍯ', '[ꭧʰɯ̄]'], 'chep': ['ꍰ', '[ꭧʰɯ̀]'],
+            'chut': ['.', '.'], 'chux': ['ꍱ', '[ꭧʰú]'], 'chu': ['ꍲ', '[ꭧʰū]'], 'chup': ['ꍳ', '[ꭧʰù]'],
+            'churx': ['ꍴ', '[ꭧʰú̠]'], 'chur': ['ꍵ', '[ꭧʰū̠]'], 'chyt': ['ꍶ', '[ꭧʰɿ̋]'], 'chyx': ['ꍷ', '[ꭧʰɿ́]'],
+            'chy': ['ꍸ', '[ꭧʰɿ̄]'], 'chyp': ['ꍹ', '[ꭧʰɿ̀]'], 'chyrx': ['ꍺ', '[ꭧʰɿ̱́]'], 'chyr': ['ꍻ', '[ꭧʰɿ̱̄]'],
+            'rrit': ['.', '.'], 'rrix': ['.', '.'], 'rri': ['.', '.'], 'rrip': ['.', '.'],
+            'rriet': ['.', '.'], 'rriex': ['.', '.'], 'rrie': ['.', '.'], 'rriep': ['.', '.'],
+            'rrat': ['.', '.'], 'rrax': ['ꍼ', '[ꭦá]'], 'rra': ['ꍽ', '[ꭦā]'], 'rrap': ['.', '.'],
+            'rruot': ['.', '.'], 'rruox': ['ꍾ', '[ꭦɔ́]'], 'rruo': ['ꍿ', '[ꭦɔ̄]'], 'rruop': ['.', '.'],
+            'rrot': ['ꎀ', '[ꭦʊ̋]'], 'rrox': ['ꎁ', '[ꭦʊ́]'], 'rro': ['ꎂ', '[ꭦʊ̄]'], 'rrop': ['ꎃ', '[ꭦʊ̀]'],
+            'rret': ['ꎄ', '[ꭦɯ̋]'], 'rrex': ['ꎅ', '[ꭦɯ́]'], 'rre': ['ꎆ', '[ꭦɯ̄]'], 'rrep': ['ꎇ', '[ꭦɯ̀]'],
+            'rrut': ['ꎈ', '[ꭦű]'], 'rrux': ['ꎉ', '[ꭦú]'], 'rru': ['ꎊ', '[ꭦū]'], 'rrup': ['ꎋ', '[ꭦù]'],
+            'rrurx': ['ꎌ', '[ꭦú̠]'], 'rrur': ['ꎍ', '[ꭦū̠]'], 'rryt': ['ꎎ', '[ꭦɿ̋]'], 'rryx': ['ꎏ', '[ꭦɿ́]'],
+            'rry': ['ꎐ', '[ꭦɿ̄]'], 'rryp': ['ꎑ', '[ꭦɿ̀]'], 'rryrx': ['ꎒ', '[ꭦɿ̱́]'], 'rryr': ['ꎓ', '[ꭦɿ̱̄]'],
+            'nrit': ['.', '.'], 'nrix': ['.', '.'], 'nri': ['.', '.'], 'nrip': ['.', '.'],
+            'nriet': ['.', '.'], 'nriex': ['.', '.'], 'nrie': ['.', '.'], 'nriep': ['.', '.'],
+            'nrat': ['ꎔ', '[ᶯꭦa̋]'], 'nrax': ['ꎕ', '[ᶯꭦá]'], 'nra': ['ꎖ', '[ᶯꭦā]'], 'nrap': ['ꎗ', '[ᶯꭦà]'],
+            'nruot': ['.', '.'], 'nruox': ['.', '.'], 'nruo': ['.', '.'], 'nruop': ['.', '.'],
+            'nrot': ['.', '.'], 'nrox': ['ꎘ', '[ᶯꭦʊ́]'], 'nro': ['ꎙ', '[ᶯꭦʊ̄]'], 'nrop': ['ꎚ', '[ᶯꭦʊ̀]'],
+            'nret': ['ꎛ', '[ᶯꭦɯ̋]'], 'nrex': ['ꎜ', '[ᶯꭦɯ́]'], 'nre': ['ꎝ', '[ᶯꭦɯ̄]'], 'nrep': ['ꎞ', '[ᶯꭦɯ̀]'],
+            'nrut': ['ꎟ', '[ᶯꭦű]'], 'nrux': ['ꎠ', '[ᶯꭦú]'], 'nru': ['ꎡ', '[ᶯꭦū]'], 'nrup': ['ꎢ', '[ᶯꭦù]'],
+            'nrurx': ['ꎣ', '[ᶯꭦú̠]'], 'nrur': ['ꎤ', '[ᶯꭦū̠]'], 'nryt': ['ꎥ', '[ᶯꭦɿ̋]'], 'nryx': ['ꎦ', '[ᶯꭦɿ́]'],
+            'nry': ['ꎧ', '[ᶯꭦɿ̄]'], 'nryp': ['ꎨ', '[ᶯꭦɿ̀]'], 'nryrx': ['ꎩ', '[ᶯꭦɿ̱́]'], 'nryr': ['ꎪ', '[ᶯꭦɿ̱̄]'],
+            'shit': ['.', '.'], 'shix': ['.', '.'], 'shi': ['.', '.'], 'ship': ['.', '.'],
+            'shiet': ['.', '.'], 'shiex': ['.', '.'], 'shie': ['.', '.'], 'shiep': ['.', '.'],
+            'shat': ['ꎫ', '[ʂa̋]'], 'shax': ['ꎬ', '[ʂá]'], 'sha': ['ꎭ', '[ʂā]'], 'shap': ['ꎮ', '[ʂà]'],
+            'shuot': ['.', '.'], 'shuox': ['ꎯ', '[ʂɔ́]'], 'shuo': ['ꎰ', '[ʂɔ̄]'], 'shuop': ['ꎱ', '[ʂɔ̀]'],
+            'shot': ['ꎲ', '[ʂʊ̋]'], 'shox': ['ꎳ', '[ʂʊ́]'], 'sho': ['ꎴ', '[ʂʊ̄]'], 'shop': ['ꎵ', '[ʂʊ̀]'],
+            'shet': ['ꎶ', '[ʂɯ̋]'], 'shex': ['ꎷ', '[ʂɯ́]'], 'she': ['ꎸ', '[ʂɯ̄]'], 'shep': ['ꎹ', '[ʂɯ̀]'],
+            'shut': ['ꎺ', '[ʂű]'], 'shux': ['ꎻ', '[ʂú]'], 'shu': ['ꎼ', '[ʂū]'], 'shup': ['ꎽ', '[ʂù]'],
+            'shurx': ['ꎾ', '[ʂú̠]'], 'shur': ['ꎿ', '[ʂū̠]'], 'shyt': ['ꏀ', '[ʂɿ̋]'], 'shyx': ['ꏁ', '[ʂɿ́]'],
+            'shy': ['ꏂ', '[ʂɿ̄]'], 'shyp': ['ꏃ', '[ʂɿ̀]'], 'shyrx': ['ꏄ', '[ʂɿ̱́]'], 'shyr': ['ꏅ', '[ʂɿ̱̄]'],
+            'rit': ['.', '.'], 'rix': ['.', '.'], 'ri': ['.', '.'], 'rip': ['.', '.'],
+            'riet': ['.', '.'], 'riex': ['.', '.'], 'rie': ['.', '.'], 'riep': ['.', '.'],
+            'rat': ['ꏆ', '[ʐa̋]'], 'rax': ['ꏇ', '[ʐá]'], 'ra': ['ꏈ', '[ʐā]'], 'rap': ['ꏉ', '[ʐà]'],
+            'ruot': ['.', '.'], 'ruox': ['ꏊ', '[ʐɔ́]'], 'ruo': ['ꏋ', '[ʐɔ̄]'], 'ruop': ['ꏌ', '[ʐɔ̀]'],
+            'rot': ['ꏍ', '[ʐʊ̋]'], 'rox': ['ꏎ', '[ʐʊ́]'], 'ro': ['ꏏ', '[ʐʊ̄]'], 'rop': ['ꏐ', '[ʐʊ̀]'],
+            'ret': ['.', '.'], 'rex': ['ꏑ', '[ʐɯ́]'], 're': ['ꏒ', '[ʐɯ̄]'], 'rep': ['ꏓ', '[ʐɯ̀]'],
+            'rut': ['ꏔ', '[ʐű]'], 'rux': ['ꏕ', '[ʐú]'], 'ru': ['ꏖ', '[ʐū]'], 'rup': ['ꏗ', '[ʐù]'],
+            'rurx': ['ꏘ', '[ʐú̠]'], 'rur': ['ꏙ', '[ʐū̠]'], 'ryt': ['ꏚ', '[ʐɿ̋]'], 'ryx': ['ꏛ', '[ʐɿ́]'],
+            'ry': ['ꏜ', '[ʐɿ̄]'], 'ryp': ['ꏝ', '[ʐɿ̀]'], 'ryrx': ['ꏞ', '[ʐɿ̱́]'], 'ryr': ['ꏟ', '[ʐɿ̱̄]'],
+            'jit': ['ꏠ', '[ʨɪ̋]'], 'jix': ['ꏡ', '[ʨɪ́]'], 'ji': ['ꏢ', '[ʨɪ̄]'], 'jip': ['ꏣ', '[ʨɪ̀]'],
+            'jiet': ['ꏤ', '[ʨɛ̋]'], 'jiex': ['ꏥ', '[ʨɛ́]'], 'jie': ['ꏦ', '[ʨɛ̄]'], 'jiep': ['ꏧ', '[ʨɛ̀]'],
+            'jat': ['.', '.'], 'jax': ['.', '.'], 'ja': ['.', '.'], 'jap': ['.', '.'],
+            'juot': ['ꏨ', '[ʨɔ̋]'], 'juox': ['ꏩ', '[ʨɔ́]'], 'juo': ['ꏪ', '[ʨɔ̄]'], 'juop': ['ꏫ', '[ʨɔ̀]'],
+            'jot': ['ꏬ', '[ʨʊ̋]'], 'jox': ['ꏭ', '[ʨʊ́]'], 'jo': ['ꏮ', '[ʨʊ̄]'], 'jop': ['ꏯ', '[ʨʊ̀]'],
+            'jet': ['.', '.'], 'jex': ['.', '.'], 'je': ['.', '.'], 'jep': ['.', '.'],
+            'jut': ['ꏰ', '[ʨű]'], 'jux': ['ꏱ', '[ʨú]'], 'ju': ['ꏲ', '[ʨū]'], 'jup': ['ꏳ', '[ʨù]'],
+            'jurx': ['ꏴ', '[ʨú̠]'], 'jur': ['ꏵ', '[ʨū̠]'], 'jyt': ['ꏶ', '[ʨɿ̋]'], 'jyx': ['ꏷ', '[ʨɿ́]'],
+            'jy': ['ꏸ', '[ʨɿ̄]'], 'jyp': ['ꏹ', '[ʨɿ̀]'], 'jyrx': ['ꏺ', '[ʨɿ̱́]'], 'jyr': ['ꏻ', '[ʨɿ̱̄]'],
+            'qit': ['ꏼ', '[ʨʰɪ̋]'], 'qix': ['ꏽ', '[ʨʰɪ́]'], 'qi': ['ꏾ', '[ʨʰɪ̄]'], 'qip': ['ꏿ', '[ʨʰɪ̀]'],
+            'qiet': ['ꐀ', '[ʨʰɛ̋]'], 'qiex': ['ꐁ', '[ʨʰɛ́]'], 'qie': ['ꐂ', '[ʨʰɛ̄]'], 'qiep': ['ꐃ', '[ʨʰɛ̀]'],
+            'qat': ['.', '.'], 'qax': ['.', '.'], 'qa': ['.', '.'], 'qap': ['.', '.'],
+            'quot': ['ꐄ', '[ʨʰɔ̋]'], 'quox': ['ꐅ', '[ʨʰɔ́]'], 'quo': ['ꐆ', '[ʨʰɔ̄]'], 'quop': ['ꐇ', '[ʨʰɔ̀]'],
+            'qot': ['ꐈ', '[ʨʰʊ̋]'], 'qox': ['ꐉ', '[ʨʰʊ́]'], 'qo': ['ꐊ', '[ʨʰʊ̄]'], 'qop': ['ꐋ', '[ʨʰʊ̀]'],
+            'qet': ['.', '.'], 'qex': ['.', '.'], 'qe': ['.', '.'], 'qep': ['.', '.'],
+            'qut': ['ꐌ', '[ʨʰű]'], 'qux': ['ꐍ', '[ʨʰú]'], 'qu': ['ꐎ', '[ʨʰū]'], 'qup': ['ꐏ', '[ʨʰù]'],
+            'qurx': ['ꐐ', '[ʨʰú̠]'], 'qur': ['ꐑ', '[ʨʰū̠]'], 'qyt': ['ꐒ', '[ʨʰɿ̋]'], 'qyx': ['ꐓ', '[ʨʰɿ́]'],
+            'qy': ['ꐔ', '[ʨʰɿ̄]'], 'qyp': ['ꐕ', '[ʨʰɿ̀]'], 'qyrx': ['ꐖ', '[ʨʰɿ̱́]'], 'qyr': ['ꐗ', '[ʨʰɿ̱̄]'],
+            'jjit': ['ꐘ', '[ʥɪ̋]'], 'jjix': ['ꐙ', '[ʥɪ́]'], 'jji': ['ꐚ', '[ʥɪ̄]'], 'jjip': ['ꐛ', '[ʥɪ̀]'],
+            'jjiet': ['ꐜ', '[ʥɛ̋]'], 'jjiex': ['ꐝ', '[ʥɛ́]'], 'jjie': ['ꐞ', '[ʥɛ̄]'], 'jjiep': ['ꐟ', '[ʥɛ̀]'],
+            'jjat': ['.', '.'], 'jjax': ['.', '.'], 'jja': ['.', '.'], 'jjap': ['.', '.'],
+            'jjuot': ['.', '.'], 'jjuox': ['ꐠ', '[ʥɔ́]'], 'jjuo': ['ꐡ', '[ʥɔ̄]'], 'jjuop': ['ꐢ', '[ʥɔ̀]'],
+            'jjot': ['ꐣ', '[ʥʊ̋]'], 'jjox': ['ꐤ', '[ʥʊ́]'], 'jjo': ['ꐥ', '[ʥʊ̄]'], 'jjop': ['ꐦ', '[ʥʊ̀]'],
+            'jjet': ['.', '.'], 'jjex': ['.', '.'], 'jje': ['.', '.'], 'jjep': ['.', '.'],
+            'jjut': ['ꐧ', '[ʥű]'], 'jjux': ['ꐨ', '[ʥú]'], 'jju': ['ꐩ', '[ʥū]'], 'jjup': ['ꐪ', '[ʥù]'],
+            'jjurx': ['ꐫ', '[ʥú̠]'], 'jjur': ['ꐬ', '[ʥū̠]'], 'jjyt': ['ꐭ', '[ʥɿ̋]'], 'jjyx': ['ꐮ', '[ʥɿ́]'],
+            'jjy': ['ꐯ', '[ʥɿ̄]'], 'jjyp': ['ꐰ', '[ʥɿ̀]'], 'jjyrx': ['.', '.'], 'jjyr': ['.', '.'],
+            'njit': ['ꐱ', '[ᶮʥɪ̋]'], 'njix': ['ꐲ', '[ᶮʥɪ́]'], 'nji': ['ꐳ', '[ᶮʥɪ̄]'], 'njip': ['ꐴ', '[ᶮʥɪ̀]'],
+            'njiet': ['ꐵ', '[ᶮʥɛ̋]'], 'njiex': ['ꐶ', '[ᶮʥɛ́]'], 'njie': ['ꐷ', '[ᶮʥɛ̄]'], 'njiep': ['ꐸ', '[ᶮʥɛ̀]'],
+            'njat': ['.', '.'], 'njax': ['.', '.'], 'nja': ['.', '.'], 'njap': ['.', '.'],
+            'njuot': ['.', '.'], 'njuox': ['ꐹ', '[ᶮʥɔ́]'], 'njuo': ['ꐺ', '[ᶮʥɔ̄]'], 'njuop': ['.', '.'],
+            'njot': ['ꐻ', '[ᶮʥʊ̋]'], 'njox': ['ꐼ', '[ᶮʥʊ́]'], 'njo': ['ꐽ', '[ᶮʥʊ̄]'], 'njop': ['ꐾ', '[ᶮʥʊ̀]'],
+            'njet': ['.', '.'], 'njex': ['.', '.'], 'nje': ['.', '.'], 'njep': ['.', '.'],
+            'njut': ['.', '.'], 'njux': ['ꐿ', '[ᶮʥú]'], 'nju': ['ꑀ', '[ᶮʥū]'], 'njup': ['ꑁ', '[ᶮʥù]'],
+            'njurx': ['ꑂ', '[ᶮʥú̠]'], 'njur': ['ꑃ', '[ᶮʥū̠]'], 'njyt': ['ꑄ', '[ᶮʥɿ̋]'], 'njyx': ['ꑅ', '[ᶮʥɿ́]'],
+            'njy': ['ꑆ', '[ᶮʥɿ̄]'], 'njyp': ['ꑇ', '[ᶮʥɿ̀]'], 'njyrx': ['ꑈ', '[ᶮʥɿ̱́]'], 'njyr': ['ꑉ', '[ᶮʥɿ̱̄]'],
+            'nyit': ['ꑊ', '[ɲɪ̋]'], 'nyix': ['ꑋ', '[ɲɪ́]'], 'nyi': ['ꑌ', '[ɲɪ̄]'], 'nyip': ['ꑍ', '[ɲɪ̀]'],
+            'nyiet': ['ꑎ', '[ɲɛ̋]'], 'nyiex': ['ꑏ', '[ɲɛ́]'], 'nyie': ['ꑐ', '[ɲɛ̄]'], 'nyiep': ['ꑑ', '[ɲɛ̀]'],
+            'nyat': ['.', '.'], 'nyax': ['.', '.'], 'nya': ['.', '.'], 'nyap': ['.', '.'],
+            'nyuot': ['.', '.'], 'nyuox': ['ꑒ', '[ɲɔ́]'], 'nyuo': ['ꑓ', '[ɲɔ̄]'], 'nyuop': ['ꑔ', '[ɲɔ̀]'],
+            'nyot': ['ꑕ', '[ɲʊ̋]'], 'nyox': ['ꑖ', '[ɲʊ́]'], 'nyo': ['ꑗ', '[ɲʊ̄]'], 'nyop': ['ꑘ', '[ɲʊ̀]'],
+            'nyet': ['.', '.'], 'nyex': ['.', '.'], 'nye': ['.', '.'], 'nyep': ['.', '.'],
+            'nyut': ['ꑙ', '[ɲű]'], 'nyux': ['ꑚ', '[ɲú]'], 'nyu': ['ꑛ', '[ɲū]'], 'nyup': ['ꑜ', '[ɲù]'],
+            'nyurx': ['.', '.'], 'nyur': ['.', '.'], 'nyyt': ['.', '.'], 'nyyx': ['.', '.'],
+            'nyy': ['.', '.'], 'nyyp': ['.', '.'], 'nyyrx': ['.', '.'], 'nyyr': ['.', '.'],
+            'xit': ['ꑝ', '[ɕɪ̋]'], 'xix': ['ꑞ', '[ɕɪ́]'], 'xi': ['ꑟ', '[ɕɪ̄]'], 'xip': ['ꑠ', '[ɕɪ̀]'],
+            'xiet': ['ꑡ', '[ɕɛ̋]'], 'xiex': ['ꑢ', '[ɕɛ́]'], 'xie': ['ꑣ', '[ɕɛ̄]'], 'xiep': ['ꑤ', '[ɕɛ̀]'],
+            'xat': ['.', '.'], 'xax': ['.', '.'], 'xa': ['.', '.'], 'xap': ['.', '.'],
+            'xuot': ['.', '.'], 'xuox': ['ꑥ', '[ɕɔ́]'], 'xuo': ['ꑦ', '[ɕɔ̄]'], 'xuop': ['.', '.'],
+            'xot': ['ꑧ', '[ɕʊ̋]'], 'xox': ['ꑨ', '[ɕʊ́]'], 'xo': ['ꑩ', '[ɕʊ̄]'], 'xop': ['ꑪ', '[ɕʊ̀]'],
+            'xet': ['.', '.'], 'xex': ['.', '.'], 'xe': ['.', '.'], 'xep': ['.', '.'],
+            'xut': ['.', '.'], 'xux': ['.', '.'], 'xu': ['.', '.'], 'xup': ['.', '.'],
+            'xurx': ['.', '.'], 'xur': ['.', '.'], 'xyt': ['ꑫ', '[ɕɿ̋]'], 'xyx': ['ꑬ', '[ɕɿ́]'],
+            'xy': ['ꑭ', '[ɕɿ̄]'], 'xyp': ['ꑮ', '[ɕɿ̀]'], 'xyrx': ['ꑯ', '[ɕɿ̱́]'], 'xyr': ['ꑰ', '[ɕɿ̱̄]'],
+            'yit': ['ꑱ', '[ʑɪ̋]'], 'yix': ['ꑲ', '[ʑɪ́]'], 'yi': ['ꑳ', '[ʑɪ̄]'], 'yip': ['ꑴ', '[ʑɪ̀]'],
+            'yiet': ['ꑵ', '[ʑɛ̋]'], 'yiex': ['ꑶ', '[ʑɛ́]'], 'yie': ['ꑷ', '[ʑɛ̄]'], 'yiep': ['ꑸ', '[ʑɛ̀]'],
+            'yat': ['.', '.'], 'yax': ['.', '.'], 'ya': ['.', '.'], 'yap': ['.', '.'],
+            'yuot': ['ꑹ', '[ʑɔ̋]'], 'yuox': ['ꑺ', '[ʑɔ́]'], 'yuo': ['ꑻ', '[ʑɔ̄]'], 'yuop': ['ꑼ', '[ʑɔ̀]'],
+            'yot': ['ꑽ', '[ʑʊ̋]'], 'yox': ['ꑾ', '[ʑʊ́]'], 'yo': ['ꑿ', '[ʑʊ̄]'], 'yop': ['ꒀ', '[ʑʊ̀]'],
+            'yet': ['.', '.'], 'yex': ['.', '.'], 'ye': ['.', '.'], 'yep': ['.', '.'],
+            'yut': ['ꒁ', '[ʑű]'], 'yux': ['ꒂ', '[ʑú]'], 'yu': ['ꒃ', '[ʑū]'], 'yup': ['ꒄ', '[ʑù]'],
+            'yurx': ['ꒅ', '[ʑú̠]'], 'yur': ['ꒆ', '[ʑū̠]'], 'yyt': ['ꒇ', '[ʑɿ̋]'], 'yyx': ['ꒈ', '[ʑɿ́]'],
+            'yy': ['ꒉ', '[ʑɿ̄]'], 'yyp': ['ꒊ', '[ʑɿ̀]'], 'yyrx': ['ꒋ', '[ʑɿ̱́]'], 'yyr': ['ꒌ', '[ʑɿ̱̄]'],
+            '반복': ['ꀕ', 'Повтор слога']
+        };
+
+        const NUOSU_MAP = {};
+        const NUOSU_TO_МФА = {};
+        for (const [key, [glyph, ipa]] of Object.entries(NUOSU_ENTRIES)) {
+            NUOSU_MAP[key] = glyph;
+            if (glyph && glyph !== '.') {
+                NUOSU_TO_МФА[glyph] = ipa;
+            }
+        }
+
+        function getNuosuIpa(char) {
+            if (!char || char === '.') return '';
+            return NUOSU_TO_МФА[char] || '';
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * Извлекает тон слога; при отсутствии тона возвращает "ˉ".
+         */
+        function extractTone(raw) {
+            const toneMap = {
+                'ˊ': 'ˊ', 'ˇ': 'ˇ', 'ˋ': 'ˋ', 'ˉ': 'ˉ',
+                '́': 'ˊ', '̌': 'ˇ', '̀': 'ˋ', '̄': 'ˉ',
+                '2': 'ˊ', '3': 'ˇ', '4': 'ˋ', '1': 'ˉ'
+            };
+            let tone = 'ˉ';
+            let body = raw;
+
+            const lastChar = raw.slice(-1);
+            if (toneMap[lastChar]) {
+                tone = toneMap[lastChar];
+                body = raw.slice(0, -1);
+            } else {
+                for (const [mark, normalized] of Object.entries(toneMap)) {
+                    if (body.includes(mark)) {
+                        tone = normalized;
+                        body = body.replaceAll(mark, '');
+                        break;
+                    }
+                }
+            }
+            return { body: body.toLowerCase(), tone };
+        }
+
+        /**
+         * Применяет правила rewrite к слогу хакка (MOE).
+         */
+        function rewriteHakka(body) {
+            let s = body.trim().toLowerCase();
+            if (!s) return '';
+
+            const protectedGroups = [];
+            const protectMatch = (inner) => {
+                const token = `\uE000${protectedGroups.length}\uE001`;
+                protectedGroups.push(inner);
+                return token;
+            };
+
+            const consonants = '(?:ng|ny|hx|bb|nb|hm|dd|nd|hn|hl|gg|mg|zz|nz|ss|zh|ch|rr|nr|sh|jj|nj|b|p|m|f|v|d|t|n|l|g|k|h|w|z|c|s|r|j|q|x|y)';
+            const vowels = '(?:[aeiouыєоио̂уйўһ])';
+
+            // "ng{ii}" -> "ng;"
+            s = s.replace(/ng\{([^{}]+)\}/g, (_, inner) => `ng;${protectMatch(inner)}`);
+            s = s.replace(/ng(ii)+/g, 'ng;');
+
+            // "ng{i}" -> "ny;"
+            s = s.replace(/ng\{([^{}]+)\}/g, (_, inner) => `ny;${protectMatch(inner)}`);
+            s = s.replace(/ng(?=i)/g, 'ny;');
+
+            // "{j|q|jj|nj|ny|x|y}i{V}" -> "∅"
+            s = s.replace(/\{([^{}]+)\}i\{([^{}]+)\}/g, (_, cGroup, vGroup) => {
+                const allowed = cGroup.split('|').map(x => x.trim());
+                if (allowed.some(x => ['j', 'q', 'jj', 'nj', 'ny', 'x', 'y'].includes(x))) {
+                    return `∅${protectMatch(vGroup)}`;
+                }
+                return `${protectMatch(cGroup)}i${protectMatch(vGroup)}`;
+            });
+            s = s.replace(/(j|q|jj|nj|ny|x|y)i([aeiouыєоио̂уйўһ])/g, '∅$2');
+
+            // Гласные сочетания после согласной
+            const cVowelRules = [
+                ['ii(?:\\{[^}]+\\})?', 'ы;'],
+                ['ia(?:i|u|\\{[^}]+\\})?', 'є;'],
+                ['ie(?:[iu]|\\{[^}]+\\})?', 'и;'],
+                ['io(?:[iu]|\\{[^}]+\\})?', 'и;'],
+                ['iu(?:\\{[^}]+\\})?', 'и;'],
+                ['ua(?:[iu]|\\{[^}]+\\})?', 'о;'],
+                ['ue(?:\\{[^}]+\\})?', 'о̂;'],
+                ['uo(?:[iu]|\\{[^}]+\\})?', 'о̂;'],
+                ['ui(?:\\{[^}]+\\})?', 'у;']
+            ];
+            for (const [pattern, replacement] of cVowelRules) {
+                s = s.replace(new RegExp(`\\{([^{}]+)\\}${pattern}`, 'g'), (_, cGroup) => `${protectMatch(cGroup)}${replacement}`);
+                s = s.replace(new RegExp(`(${consonants})${pattern}`, 'g'), `$1${replacement}`);
+            }
+
+            // "{∅}i{a|e|o|u|au|eu|oi}" -> "й;", "{∅}u{a|e|i|o|ai|eu|oi}" -> "ў;"
+            s = s.replace(/\{([^{}]+)\}i\{([^{}]+)\}/g, (_, zeroGroup, vGroup) => {
+                const hasZero = zeroGroup.split('|').map(x => x.trim()).includes('∅');
+                return `${hasZero ? 'й;' : protectMatch(zeroGroup) + 'i'}${protectMatch(vGroup)}`;
+            });
+            s = s.replace(/\{([^{}]+)\}u\{([^{}]+)\}/g, (_, zeroGroup, vGroup) => {
+                const hasZero = zeroGroup.split('|').map(x => x.trim()).includes('∅');
+                return `${hasZero ? 'ў;' : protectMatch(zeroGroup) + 'u'}${protectMatch(vGroup)}`;
+            });
+            s = s.replace(/(?:∅|^)i(au|eu|oi|[aeou])/g, 'й;$1');
+            s = s.replace(/(?:∅|^)u(ai|eu|oi|[aeio])/g, 'ў;$1');
+
+            // "{C|∅}e" -> "є;"
+            s = s.replace(/\{([^{}]+)\}e/g, (_, cOrZeroGroup) => `є;${protectMatch(cOrZeroGroup)}`);
+            s = s.replace(new RegExp(`(?:${consonants}|∅|^)e`, 'g'), (match, p1) => `${p1 || ''}є;`);
+
+            // "{V}i" -> "", "{V}u" -> ""
+            s = s.replace(/\{([^{}]+)\}i/g, (_, vGroup) => protectMatch(vGroup));
+            s = s.replace(/\{([^{}]+)\}u/g, (_, vGroup) => protectMatch(vGroup));
+            s = s.replace(new RegExp(`(${vowels})i`, 'g'), '$1');
+            s = s.replace(new RegExp(`(${vowels})u`, 'g'), '$1');
+
+            // "rh{V}" -> "й;", "h{V}" -> "һ;"
+            s = s.replace(/rh\{([^{}]+)\}/g, (_, vGroup) => `й;${protectMatch(vGroup)}`);
+            s = s.replace(/h\{([^{}]+)\}/g, (_, vGroup) => `һ;${protectMatch(vGroup)}`);
+            s = s.replace(new RegExp(`rh(${vowels})`, 'g'), 'й;$1');
+            s = s.replace(new RegExp(`h(${vowels})`, 'g'), 'һ;$1');
+            // 20~25. "{V}g", "{V}d", "{V}b", "{V}ng", "{V}n", "{V}m" -> ""
+            s = s.replace(/\{([^{}]+)\}(?:ng|g|d|b|n|m)/g, (_, vGroup) => protectMatch(vGroup));
+            s = s.replace(new RegExp(`(${vowels})(?:ng|g|d|b|n|m)`, 'g'), '$1');
+
+            // Удаление конечной согласной / группы согласных после гласного
+            const trailingConsonants = '(?:ng|ny|hx|bb|nb|hm|dd|nd|hn|hl|gg|mg|zz|nz|ss|zh|ch|rr|nr|sh|jj|nj|b|p|m|f|v|d|t|n|l|g|k|h|w|z|c|s|r|j|q|x|y)';
+            s = s.replace(/\{([^{}]+)\}[a-zыєоио̂уйўһ]+/g, (_, inner) => protectMatch(inner));
+            s = s.replace(new RegExp(`(${vowels})${trailingConsonants}+(?=$|;|\\uE000)`, 'g'), '$1');
+            s = s.replace(new RegExp(`(${vowels})${trailingConsonants}+`, 'g'), '$1');
+
+            // 26. 남은 {...} 그룹 복원 및 세미콜론(";" -> "") 제거
+            s = s.replace(/\{([^{}]+)\}/g, (_, inner) => protectMatch(inner));
+            s = s.replace(/;/g, '');
+
+            // 종성 재제거: 모음 rewrite로 삽입된 ";" 때문에 앞 단계에서 놓친 coda를
+            // ";" 제거 후에 한 번 더 제거 (giug → gиg → gи, siid → sыd → sы)
+            s = s.replace(new RegExp(`(${vowels})(?:ng|g|d|b|n|m)`, 'g'), '$1');
+            s = s.replace(new RegExp(`(${vowels})${trailingConsonants}+`, 'g'), '$1');
+
+            s = s.replace(/\uE000(\d+)\uE001/g, (_, idx) => protectedGroups[Number(idx)] ?? '');
+            return s;
+        }
+
+        function transcribeToNuosuPhonetic(rewritten, tone, forceX = false) {
+            let t = rewritten;
+            t = t.replace(/ы/g, 'e');
+            t = t.replace(/є/g, 'ie');
+            t = t.replace(/о/g, 'uo');
+            t = t.replace(/и/g, 'i');
+            t = t.replace(/о̂/g, 'o');
+            t = t.replace(/у/g, 'u');
+            t = t.replace(/й/g, 'y');
+            t = t.replace(/ў/g, 'w');
+            t = t.replace(/һ/g, 'h');
+
+            if (tone === 'ˊ') {
+                return forceX ? `${t}x` : t;
+            }
+            if (tone === 'ˇ') {
+                return t;
+            }
+            return `${t}p`;
+        }
+
+        function splitSyllableParts(key) {
+            const match = key.match(/^(.*?)(i|ie|a|uo|o|e|u|ur|y|yr)(t|x|p)?$/);
+            if (!match) {
+                const suffixMatch = key.match(/^(.*?)(t|x|p)?$/);
+                return {
+                    onset: (suffixMatch && suffixMatch[1]) || key,
+                    rhyme: '',
+                    suffix: (suffixMatch && suffixMatch[2]) || ''
+                };
+            }
+            return {
+                onset: match[1] || '',
+                rhyme: match[2] || '',
+                suffix: match[3] || ''
+            };
+        }
+
+        function findSimilarSuggestions(targetKey) {
+            const { onset, rhyme, suffix } = splitSyllableParts(targetKey);
+            const similarOnsets = {
+                '': ['w', 'h', 'hx', 'ng', 'y', 'b', 'd', 'g', 'z', 's'],
+                'h': ['hx', 'x', '', 'k', 'f', 'sh'],
+                'hx': ['h', 'x', 'k', 'g', ''],
+                'x': ['hx', 'h', 'sh', 's', 'q'],
+                'ng': ['mg', 'n', 'ny', '', 'g', 'm'],
+                'mg': ['ng', 'm', 'g', 'gg', 'b'],
+                'n': ['hn', 'nd', 'l', 'ng', 'nr', 'ny'],
+                'hn': ['n', 'hl', 'h', 'nd'],
+                'l': ['hl', 'n', 'r', 'ly'],
+                'hl': ['l', 'hn', 'sh', 's'],
+                'g': ['gg', 'k', 'mg', 'd', 'b'],
+                'k': ['g', 'gg', 'hx', 't', 'p'],
+                'gg': ['g', 'k', 'mg', 'dd', 'bb'],
+                'b': ['bb', 'p', 'nb', 'm', 'v'],
+                'p': ['b', 'bb', 'f', 't', 'k'],
+                'bb': ['b', 'p', 'nb', 'm'],
+                'm': ['hm', 'nb', 'mg', 'b', 'n'],
+                'hm': ['m', 'h', 'f', 'hn'],
+                'f': ['v', 'p', 'hm', 's', 'h'],
+                'v': ['f', 'w', 'b', 'z'],
+                'd': ['dd', 't', 'nd', 'g', 'b'],
+                't': ['d', 'dd', 'c', 'p', 'k'],
+                'dd': ['d', 't', 'nd', 'gg'],
+                'z': ['zz', 's', 'nz', 'c', 'zh'],
+                'c': ['z', 'zz', 's', 'ch', 't'],
+                'zz': ['z', 'c', 'nz', 'ss'],
+                's': ['ss', 'z', 'sh', 'c', 'f'],
+                'ss': ['s', 'z', 'sh', 'zz'],
+                'zh': ['ch', 'rr', 'sh', 'z', 'j'],
+                'ch': ['zh', 'rr', 'c', 'q', 't'],
+                'sh': ['s', 'ss', 'zh', 'x', 'h'],
+                'r': ['rr', 'nr', 'l', 'z'],
+                'j': ['jj', 'q', 'y', 'zh', 'z'],
+                'q': ['j', 'jj', 'x', 'ch', 'c'],
+                'jj': ['j', 'q', 'nj', 'y'],
+                'y': ['j', 'i', 'ny', '']
+            };
+            const similarRhymes = {
+                'i': ['ie', 'y', 'u', 'e'],
+                'ie': ['i', 'e', 'a', 'uo'],
+                'a': ['o', 'uo', 'ie', 'e'],
+                'uo': ['o', 'a', 'u', 'ie'],
+                'o': ['uo', 'a', 'u', 'e'],
+                'e': ['ie', 'i', 'a', 'o'],
+                'u': ['o', 'uo', 'y', 'i'],
+                'y': ['i', 'u', 'yr', 'ie'],
+                'ur': ['u', 'yr', 'o', 'a'],
+                'yr': ['y', 'ur', 'i', 'u']
+            };
+
+            const candidates = [];
+            const seen = new Set();
+
+            const pushCandidate = (candKey, reason) => {
+                if (!candKey || candKey === targetKey || seen.has(candKey)) return;
+                const char = NUOSU_MAP[candKey];
+                if (char && char !== '.') {
+                    seen.add(candKey);
+                    candidates.push({
+                        key: candKey,
+                        char,
+                        ipa: getNuosuIpa(char),
+                        reason
+                    });
+                }
+            };
+
+            const effectiveRhyme = rhyme || 'a';
+            const altOnsets = similarOnsets[onset] || Object.keys(similarOnsets);
+            const altRhymes = similarRhymes[effectiveRhyme] || Object.keys(similarRhymes);
+
+            for (const altOnset of altOnsets) {
+                pushCandidate(`${altOnset}${effectiveRhyme}${suffix}`, `Похожий согласный ${altOnset || '∅'}`);
+            }
+
+            for (const altRhyme of altRhymes) {
+                pushCandidate(`${onset}${altRhyme}${suffix}`, `Похожий гласный ${altRhyme}`);
+            }
+
+            for (const altOnset of altOnsets) {
+                for (const altRhyme of altRhymes) {
+                    pushCandidate(`${altOnset}${altRhyme}${suffix}`, `Похожий слог ${altOnset || '∅'}+${altRhyme}`);
+                }
+            }
+
+            if (candidates.length < 4) {
+                for (const [key, char] of Object.entries(NUOSU_MAP)) {
+                    if (key === '반복' || !char || char === '.' || seen.has(key)) continue;
+                    const parts = splitSyllableParts(key);
+                    if (parts.suffix === suffix) {
+                        pushCandidate(key, `Тот же тон (${suffix || '∅'})`);
+                        if (candidates.length >= 6) break;
+                    }
+                }
+            }
+
+            return candidates.slice(0, 6);
+        }
+
+        function processSyllable(rawToken) {
+            const { body, tone } = extractTone(rawToken);
+            if (!body) return null;
+
+            const rewritten = rewriteHakka(body);
+            const transcribed = transcribeToNuosuPhonetic(rewritten, tone, false);
+            const nuosu = NUOSU_MAP[transcribed] || '.';
+            const suggestions = nuosu === '.' ? findSimilarSuggestions(transcribed) : [];
+
+            const isAcuteTone = tone === 'ˊ';
+            const xPhonetic = isAcuteTone ? transcribeToNuosuPhonetic(rewritten, tone, true) : transcribed;
+            const xNuosu = isAcuteTone ? (NUOSU_MAP[xPhonetic] || '.') : nuosu;
+            const xSuggestions = (isAcuteTone && xNuosu === '.') ? findSimilarSuggestions(xPhonetic) : [];
+
+            return {
+                raw: rawToken,
+                body,
+                tone,
+                rewritten,
+                transcribed,
+                nuosu,
+                suggestions,
+                isAcuteTone,
+                xPhonetic,
+                xNuosu,
+                xSuggestions
+            };
+        }
+
+        let toggledAcuteSet = new Set();
+        let replacedSuggestionMap = new Map();
+        let currentBreakdownMap = new Map();
+        let lastInputSnapshot = '';
+        let popupHideTimer = null;
+
+        function clearHoverPopupTimer() {
+            if (popupHideTimer) {
+                clearTimeout(popupHideTimer);
+                popupHideTimer = null;
+            }
+        }
+
+        function scheduleHidePopup() {
+            clearHoverPopupTimer();
+            popupHideTimer = setTimeout(() => {
+                hidePopup();
+            }, 140);
+        }
+
+        function showPopup(event, el) {
+            clearHoverPopupTimer();
+            const popup = document.getElementById('hoverPopup');
+            const altChar = el.getAttribute('data-alt-char');
+            const altLabel = el.getAttribute('data-alt-label');
+            const isSwapped = el.getAttribute('data-is-swapped') === 'true';
+            const altIpa = getNuosuIpa(altChar);
+
+            popup.innerHTML = `
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-[11px] text-hakka-muted">${escapeHtml(altLabel)}</div>
+                        <div class="nuosu-text text-xl font-bold ${isSwapped ? 'text-orange-600' : 'text-red-600'} mt-0.5">${escapeHtml(altChar)}</div>
+                        ${altIpa ? `<div class="ipa-tag text-hakka-muted">${escapeHtml(altIpa)}</div>` : ''}
+                    </div>
+                    <span class="px-2 py-1 rounded bg-red-50 text-red-600 font-semibold text-[11px] border border-red-200">
+                        ${isSwapped ? 'Вернуть' : 'Заменить на x'}
+                    </span>
+                </div>
+            `;
+
+            positionPopup(event.currentTarget.getBoundingClientRect(), popup);
+        }
+
+        function showSuggestionPopup(event, idx) {
+            clearHoverPopupTimer();
+            const card = currentBreakdownMap.get(idx);
+            const popup = document.getElementById('hoverPopup');
+            if (!card) return;
+
+            const suggestions = card.activeSuggestions || [];
+            let listHtml = '';
+
+            if (suggestions.length > 0) {
+                listHtml = suggestions.map(s => `
+                    <button
+                        type="button"
+                        onclick="applySuggestion(${idx}, '${escapeHtml(s.key)}')"
+                        class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-hakka-paper hover:bg-amber-200/80 text-left transition cursor-pointer"
+                    >
+                        <span class="flex items-center gap-2">
+                            <span class="nuosu-text text-lg font-bold text-hakka-indigo">${escapeHtml(s.char)}</span>
+                            <span>
+                                <span class="font-mono font-semibold text-hakka-ink">${escapeHtml(s.key)}</span>
+                                ${s.ipa ? `<span class="ipa-tag text-hakka-muted ml-1">${escapeHtml(s.ipa)}</span>` : ''}
+                            </span>
+                        </span>
+                        <span class="text-[10px] text-hakka-muted">${escapeHtml(s.reason)}</span>
+                    </button>
+                `).join('');
+            } else {
+                listHtml = `<div class="text-hakka-muted py-1">Нет похожих слогов с тем же тоном.</div>`;
+            }
+
+            popup.innerHTML = `
+                <div class="space-y-2">
+                    <div class="font-bold text-hakka-terracotta border-b border-hakka-border/60 pb-1">
+                        Нет соответствия (.) · Тон «${escapeHtml(card.tone)}»
+                    </div>
+                    <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                        ${listHtml}
+                    </div>
+                </div>
+            `;
+
+            positionPopup(event.currentTarget.getBoundingClientRect(), popup);
+        }
+
+        function positionPopup(rect, popup) {
+            popup.classList.remove('hidden');
+            const popupRect = popup.getBoundingClientRect();
+            let left = rect.left + rect.width / 2 - popupRect.width / 2;
+            let top = rect.top - popupRect.height - 8;
+
+            if (left < 8) left = 8;
+            if (left + popupRect.width > window.innerWidth - 8) {
+                left = window.innerWidth - popupRect.width - 8;
+            }
+            if (top < 8) {
+                top = rect.bottom + 8;
+            }
+
+            popup.style.left = `${left}px`;
+            popup.style.top = `${top}px`;
+        }
+
+        function hidePopup() {
+            clearHoverPopupTimer();
+            const popup = document.getElementById('hoverPopup');
+            if (popup) popup.classList.add('hidden');
+        }
+
+        function toggleAcuteSyllable(idx) {
+            replacedSuggestionMap.delete(idx);
+            if (toggledAcuteSet.has(idx)) {
+                toggledAcuteSet.delete(idx);
+            } else {
+                toggledAcuteSet.add(idx);
+            }
+            hidePopup();
+            convertText();
+        }
+
+        function applySuggestion(idx, key) {
+            const card = currentBreakdownMap.get(idx);
+            if (!card) return;
+            const found = (card.activeSuggestions || []).find(s => s.key === key);
+            if (!found) return;
+            replacedSuggestionMap.set(idx, found);
+            hidePopup();
+            convertText();
+        }
+
+        function clearSuggestionReplacement(idx) {
+            replacedSuggestionMap.delete(idx);
+            hidePopup();
+            convertText();
+        }
+
+        function convertText() {
+            const inputEl = document.getElementById('hakkaInput');
+            const outputEl = document.getElementById('nuosuOutput');
+            const breakdownEl = document.getElementById('tokenBreakdown');
+            const countEl = document.getElementById('syllableCount');
+            const processContainer = document.getElementById('processContainer');
+            const showProcess = document.getElementById('showProcessToggle').checked;
+
+            processContainer.style.display = showProcess ? 'block' : 'none';
+
+            const text = inputEl.value;
+            if (text !== lastInputSnapshot) {
+                toggledAcuteSet.clear();
+                replacedSuggestionMap.clear();
+                lastInputSnapshot = text;
+            }
+
+            if (!text.trim() && !text.includes('\t') && !text.includes('\n')) {
+                outputEl.innerHTML = '<span class="text-stone-400 text-base font-sans">Результат конвертации в носу появится здесь...</span>';
+                breakdownEl.innerHTML = '';
+                currentBreakdownMap.clear();
+                countEl.textContent = '0 слогов';
+                hidePopup();
+                return;
+            }
+
+            const lines = text.split('\n');
+            let totalSyllables = 0;
+            const breakdownCards = [];
+            currentBreakdownMap.clear();
+
+            const convertedLinesHtml = lines.map(line => {
+                const tokens = line.split(/(\t|[ ]+|-|[.,!?;:"'()]+)/);
+                return tokens.map(token => {
+                    if (!token) return '';
+                    if (token === '\t') {
+                        return `<span class="tab-spacer" aria-label="tab">\t</span>`;
+                    }
+                    if (/^[ ]+$/.test(token) || token === '-') return '';
+                    if (/^[.,!?;:"'()]+$/.test(token)) {
+                        return `<span class="text-hakka-muted self-start mx-0.5">${escapeHtml(token)}</span>`;
+                    }
+
+                    const idx = totalSyllables;
+                    const res = processSyllable(token);
+                    if (res) {
+                        totalSyllables++;
+                        const isSwapped = res.isAcuteTone && toggledAcuteSet.has(idx);
+                        const baseChar = isSwapped ? res.xNuosu : res.nuosu;
+                        const hasExactMatch = baseChar !== '.';
+                        const activeSuggestions = hasExactMatch ? [] : (isSwapped ? res.xSuggestions : res.suggestions);
+                        const selectedSuggestion = (!hasExactMatch && replacedSuggestionMap.get(idx)) || null;
+                        const finalChar = selectedSuggestion ? selectedSuggestion.char : baseChar;
+                        const finalIpa = getNuosuIpa(finalChar);
+
+                        const cardData = {
+                            ...res,
+                            idx,
+                            isSwapped,
+                            baseChar,
+                            hasExactMatch,
+                            activeSuggestions,
+                            selectedSuggestion,
+                            finalChar,
+                            finalIpa
+                        };
+                        breakdownCards.push(cardData);
+                        currentBreakdownMap.set(idx, cardData);
+
+                        const ipaHtml = finalIpa
+                            ? `<span class="ipa-tag text-hakka-muted mt-0.5">${escapeHtml(finalIpa)}</span>`
+                            : `<span class="ipa-tag text-stone-300 mt-0.5">—</span>`;
+
+                        if (res.isAcuteTone) {
+                            const altChar = isSwapped ? res.nuosu : res.xNuosu;
+                            const altLabel = isSwapped ? `${res.transcribed} (базовый ∅)` : `${res.xPhonetic} (форма x)`;
+                            const colorClass = selectedSuggestion
+                                ? 'text-hakka-indigo hover:bg-indigo-50 border-b-2 border-hakka-indigo/70'
+                                : (isSwapped
+                                    ? 'text-red-600 hover:bg-red-50 border-b-2 border-red-400/70'
+                                    : 'text-orange-600 hover:bg-orange-50 border-b-2 border-orange-400/70');
+
+                            return `<span 
+                                class="inline-flex flex-col items-center cursor-pointer rounded font-medium ${colorClass}"
+                                data-idx="${idx}"
+                                data-alt-char="${escapeHtml(altChar)}"
+                                data-alt-label="${escapeHtml(altLabel)}"
+                                data-is-swapped="${isSwapped}"
+                                onmouseenter="showPopup(event, this)"
+                                onmouseleave="scheduleHidePopup()"
+                                onclick="toggleAcuteSyllable(${idx})"
+                            ><span>${escapeHtml(finalChar)}</span>${ipaHtml}</span>`;
+                        }
+
+                        if (selectedSuggestion) {
+                            return `<span 
+                                title="Замена: ${escapeHtml(selectedSuggestion.key)} | Нажмите для возврата (.)"
+                                onclick="clearSuggestionReplacement(${idx})"
+                                class="inline-flex flex-col items-center cursor-pointer rounded text-hakka-indigo hover:bg-indigo-50 border-b-2 border-hakka-indigo/60"
+                            ><span>${escapeHtml(finalChar)}</span>${ipaHtml}</span>`;
+                        }
+
+                        if (baseChar === '.') {
+                            return `<span 
+                                data-idx="${idx}"
+                                title="Нет соответствия (.) | Наведите или нажмите для выбора похожего слога"
+                                onmouseenter="showSuggestionPopup(event, ${idx})"
+                                onmouseleave="scheduleHidePopup()"
+                                onclick="showSuggestionPopup(event, ${idx})"
+                                class="inline-flex flex-col items-center justify-center px-1 mx-0.5 rounded bg-amber-100/90 text-hakka-terracotta border border-amber-400/70 text-lg font-mono font-bold cursor-pointer hover:bg-amber-200"
+                            ><span>.</span><span class="ipa-tag text-hakka-terracotta/80">—</span></span>`;
+                        }
+
+                        return `<span class="inline-flex flex-col items-center"><span>${escapeHtml(finalChar)}</span>${ipaHtml}</span>`;
+                    }
+                    return escapeHtml(token);
+                }).join('');
+            });
+
+            outputEl.innerHTML = convertedLinesHtml.join('<div class="basis-full h-0"></div>');
+            countEl.textContent = `${totalSyllables} слогов`;
+
+            breakdownEl.innerHTML = breakdownCards.map(item => `
+                <div class="bg-hakka-paper/70 border border-hakka-border/80 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-hakka-ink">${escapeHtml(item.raw)} <span class="text-hakka-muted font-normal">(тон ${escapeHtml(item.tone)})</span></span>
+                        <span class="nuosu-text text-lg font-bold ${item.isAcuteTone ? (item.isSwapped ? 'text-red-600' : 'text-orange-600') : 'text-hakka-indigo'}">${escapeHtml(item.finalChar)}</span>
+                    </div>
+                    <div class="text-hakka-muted">МФА: <span class="font-medium text-hakka-ink">${escapeHtml(item.finalIpa || '—')}</span></div>
+                    <div class="text-hakka-muted">rewrite → <span class="font-mono text-hakka-ink">${escapeHtml(item.rewritten || '∅')}</span></div>
+                    <div class="text-hakka-muted">transcribe → <span class="font-mono text-hakka-ink">${escapeHtml(item.isSwapped ? item.xPhonetic : item.transcribed)}${item.tone === 'ˊ' ? ` (${escapeHtml(item.xPhonetic)})` : ''}</span></div>
+                </div>
+            `).join('');
+        }
+
+        function setExample(sample) {
+            document.getElementById('hakkaInput').value = sample;
+            convertText();
+        }
+
+        function insertTone(toneChar) {
+            const textarea = document.getElementById('hakkaInput');
+            if (!textarea) return;
+            textarea.focus();
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? textarea.value.length;
+            textarea.value = textarea.value.slice(0, start) + toneChar + textarea.value.slice(end);
+            const nextPos = start + toneChar.length;
+            textarea.setSelectionRange(nextPos, nextPos);
+            convertText();
+        }
+
+        function clearInput() {
+            document.getElementById('hakkaInput').value = '';
+            toggledAcuteSet.clear();
+            replacedSuggestionMap.clear();
+            convertText();
+        }
+
+        function copyResult() {
+            const outputEl = document.getElementById('nuosuOutput');
+            const lines = [];
+            let currentLine = '';
+
+            outputEl.childNodes.forEach(node => {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    if (node.classList.contains('basis-full')) {
+                        lines.push(currentLine);
+                        currentLine = '';
+                    } else if (node.classList.contains('tab-spacer')) {
+                        currentLine += '\t';
+                    } else if (node.firstElementChild) {
+                        currentLine += node.firstElementChild.textContent;
+                    } else {
+                        currentLine += node.textContent;
+                    }
+                }
+            });
+            lines.push(currentLine);
+
+            const outputText = lines.join('\n');
+            const fallbackText = outputEl.textContent || '';
+
+            if (!outputText.trim() || fallbackText.includes('Результат конвертации в носу появится здесь')) {
+                showToast('Нет текста для копирования.');
+                return;
+            }
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = outputText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Текст носу скопирован в буфер обмена.');
+            } catch (err) {
+                showToast('Не удалось скопировать текст.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        document.getElementById('hakkaInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + '\t' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 1;
+                convertText();
+            }
+        });
+
+        document.getElementById('hakkaInput').addEventListener('input', convertText);
+        document.getElementById('showProcessToggle').addEventListener('change', convertText);
+    </script>
+</body>
+</html>
