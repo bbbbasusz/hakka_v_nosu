@@ -721,10 +721,11 @@
             s = s.replace(new RegExp(`(${consonants}|∅|^)e`, 'g'), (_, onset) => `${onset && onset !== '∅' ? onset : ''}є;`);
 
             // "{V}i" -> "", "{V}u" -> ""
+            // (allow optional temporary ";" from earlier rewrites so that e→є; + trailing u/i still strips)
             s = s.replace(/\{([^{}]+)\}i/g, (_, vGroup) => protectMatch(vGroup));
             s = s.replace(/\{([^{}]+)\}u/g, (_, vGroup) => protectMatch(vGroup));
-            s = s.replace(new RegExp(`(${vowels})i`, 'g'), '$1');
-            s = s.replace(new RegExp(`(${vowels})u`, 'g'), '$1');
+            s = s.replace(new RegExp(`(${vowels});?i`, 'g'), '$1');
+            s = s.replace(new RegExp(`(${vowels});?u`, 'g'), '$1');
 
             // "rh{V}" -> "й;", "h{V}" -> "һ;"
             s = s.replace(/rh\{([^{}]+)\}/g, (_, vGroup) => `й;${protectMatch(vGroup)}`);
