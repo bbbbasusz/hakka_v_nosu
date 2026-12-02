@@ -74,7 +74,7 @@
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hakka-indigo/10 text-hakka-indigo text-xs font-medium mb-2.5 border border-hakka-indigo/25">
                         <span class="w-1.5 h-1.5 rounded-full bg-hakka-gold"></span>
-                        <span>Хакка (MOE) → Носу (ꀀ–ꒌ)</span>
+                        <span>hagˋ gaˊ faˉ → ꉴꇤꃔ</span>
                     </div>
                     <h1 class="font-serif text-2xl sm:text-4xl font-bold tracking-tight text-hakka-ink">
                         Конвертер хакка (MOE) → носу
@@ -110,7 +110,7 @@
                     <textarea
                         id="hakkaInput"
                         rows="6"
-                        placeholder="Введите слоги хакка (например: ngiˊ, kieuˋ, faˊ, moˇ, si, an, uad)... Табуляция и перенос строк сохраняются."
+                        placeholder="Введите слоги хакка (например: kiaˇ hiˋ samˊ ginˊ banˉ, biongˉ logˉ hanˇ heˉ samˊ ginˊ banˉ)... Табуляция и перенос строк сохраняются."
                         class="w-full bg-hakka-paper/35 border border-hakka-border rounded-xl p-4 text-lg text-hakka-ink placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-hakka-indigo/40 focus:border-hakka-indigo resize-y leading-relaxed"
                     ></textarea>
 
@@ -674,15 +674,15 @@
             s = s.replace(/ng\{([^{}]+)\}/g, (_, inner) => `ny;${protectMatch(inner)}`);
             s = s.replace(/ng(?=i)/g, 'ny;');
 
-            // "{j|q|jj|nj|ny|x|y}i{V}" -> "∅"
+            // "{j|q|jj|nj|ny|x|y}i{V}" → 초성은 그대로 두고 i만 삭제 (예: jiu → ju)
             s = s.replace(/\{([^{}]+)\}i\{([^{}]+)\}/g, (_, cGroup, vGroup) => {
                 const allowed = cGroup.split('|').map(x => x.trim());
                 if (allowed.some(x => ['j', 'q', 'jj', 'nj', 'ny', 'x', 'y'].includes(x))) {
-                    return `∅${protectMatch(vGroup)}`;
+                    return `${protectMatch(cGroup)}${protectMatch(vGroup)}`;  // i만 제거
                 }
                 return `${protectMatch(cGroup)}i${protectMatch(vGroup)}`;
             });
-            s = s.replace(/(j|q|jj|nj|ny|x|y)i([aeiouыєоио̂уйўһ])/g, '∅$2');
+            s = s.replace(/(j|q|jj|nj|ny|x|y)i([aeiouыєоио̂уйўһ])/g, '$1$2');  // jiu → ju
 
             // Гласные сочетания после согласной
             const cVowelRules = [
@@ -713,9 +713,12 @@
             s = s.replace(/(?:∅|^)i(au|eu|oi|[aeou])/g, 'й;$1');
             s = s.replace(/(?:∅|^)u(ai|eu|oi|[aeio])/g, 'ў;$1');
 
-            // "{C|∅}e" -> "є;"
-            s = s.replace(/\{([^{}]+)\}e/g, (_, cOrZeroGroup) => `є;${protectMatch(cOrZeroGroup)}`);
-            s = s.replace(new RegExp(`(?:${consonants}|∅|^)e`, 'g'), (match, p1) => `${p1 || ''}є;`);
+            // "{C|∅}e" → "Cє;" (초성 유지 + e→є)
+            s = s.replace(/\{([^{}]+)\}e/g, (_, cOrZeroGroup) => {
+                const hasZero = cOrZeroGroup.split('|').map(x => x.trim()).includes('∅');
+                return hasZero ? 'є;' : `${protectMatch(cOrZeroGroup)}є;`;
+            });
+            s = s.replace(new RegExp(`(${consonants}|∅|^)e`, 'g'), (_, onset) => `${onset && onset !== '∅' ? onset : ''}є;`);
 
             // "{V}i" -> "", "{V}u" -> ""
             s = s.replace(/\{([^{}]+)\}i/g, (_, vGroup) => protectMatch(vGroup));
@@ -742,7 +745,7 @@
             s = s.replace(/\{([^{}]+)\}/g, (_, inner) => protectMatch(inner));
             s = s.replace(/;/g, '');
 
-            // 종성 재제거: 모음 rewrite로 삽입된 ";" 때문에 앞 단계에서 놓친 coda를
+            // 종성 재제거: 모음 rewrite로 생긴 ";" 때문에 앞 단계에서 놓친 coda를
             // ";" 제거 후에 한 번 더 제거 (giug → gиg → gи, siid → sыd → sы)
             s = s.replace(new RegExp(`(${vowels})(?:ng|g|d|b|n|m)`, 'g'), '$1');
             s = s.replace(new RegExp(`(${vowels})${trailingConsonants}+`, 'g'), '$1');
